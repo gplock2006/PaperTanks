@@ -1,15 +1,12 @@
 {
   "name": "papertanks",
   "version": "0.1.0",
-  "description": "Panzerspiel auf kariertem Papier – online mit Freunden",
-  "main": "electron/main.cjs",
+  "description": "Panzerspiel auf Karopapier – online mit Freunden im Browser",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run",
-    "desktop": "vite build && electron .",
-    "dist": "npm run build && electron-builder"
+    "test": "vitest run"
   },
   "repository": {
     "type": "git",
@@ -27,77 +24,11 @@
     "roughjs": "^4.6.6"
   },
   "devDependencies": {
-    "electron": "^45.6.1",
-    "electron-builder": "^26.18.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
   },
   "productName": "PaperTanks",
   "type": "module",
-  "private": true,
-  "build": {
-    "appId": "de.gplock.papertanks",
-    "productName": "PaperTanks",
-    "directories": {
-      "output": "release"
-    },
-    "files": [
-      "dist/**",
-      "electron/**",
-      "build/icon.png"
-    ],
-    "win": {
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "portable",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "icon": "build/icon.png"
-    },
-    "mac": {
-      "target": [
-        {
-          "target": "dmg",
-          "arch": [
-            "universal"
-          ]
-        }
-      ],
-      "icon": "build/icon.png",
-      "category": "public.app-category.games"
-    },
-    "linux": {
-      "target": [
-        {
-          "target": "AppImage",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "icon": "build/icon.png",
-      "category": "Game",
-      "syncDesktopName": true
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true
-    },
-    "publish": null,
-    "artifactName": "PaperTanks-${version}-${os}-${arch}.${ext}",
-    "portable": {
-      "artifactName": "PaperTanks-${version}-windows-portable.${ext}"
-    }
-  },
-  "desktopName": "papertanks.desktop"
+  "private": true
 }
