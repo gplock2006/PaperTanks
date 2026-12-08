@@ -1,7 +1,7 @@
 import type { Action, GameState, TurnMode, Vec, Vehicle } from './types';
 import {
   BRIDGE_STEPS, DAMAGE, STEPS, applyAction, bridgeOf, checkMove, inRect, inRiver, isAlive, isCombat, isEnemy,
-  onPlacedBridge, traceShot,
+  inOwnBase, onPlacedBridge, traceShot,
 } from './rules';
 
 const BOT_MAX_RANGE = 28;
@@ -59,12 +59,20 @@ export function planBotTurn(state: GameState, rand: () => number = Math.random):
 
 interface AttackPlan { vehicle: Vehicle; dest: Vec | null; target: Vehicle; score: number }
 
-function candidates(v: Vec, budget: number): Vec[] {
+function candidates(state: GameState, v: Vehicle, budget: number): Vec[] {
   const out: Vec[] = [];
-  const n = Math.floor(budget * 2);
-  for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
-    if (i === 0 && j === 0) continue;
-    out.push({ x: v.x + i / 2, y: v.y + j / 2 });
+  // In der Kaserne zählt die Fahrt ab der Mauer: Ziele rund um die Kaserne
+  const r = inOwnBase(state, v)
+    ? state.map.bases[v.owner]
+    : { x: v.x, y: v.y, w: 0, h: 0 };
+  const x0 = Math.ceil((r.x - budget) * 2) / 2, x1 = Math.floor((r.x + r.w + budget) * 2) / 2;
+  const y0 = Math.ceil((r.y - budget) * 2) / 2, y1 = Math.floor((r.y + r.h + budget) * 2) / 2;
+  for (let x = x0; x <= x1; x += 0.5) for (let y = y0; y <= y1; y += 0.5) {
+    if (x === v.x && y === v.y) continue;
+    const dx = Math.max(r.x - x, 0, x - r.x - r.w), dy = Math.max(r.y - y, 0, y - r.y - r.h);
+    if (Math.hypot(dx, dy) > budget + 1e-6) continue;
+    if (r.w > 0 && dx === 0 && dy === 0) continue;
+    out.push({ x, y });
   }
   return out;
 }
@@ -80,7 +88,7 @@ function findAttack(state: GameState, slot: number): AttackPlan | null {
   let best: AttackPlan | null = null;
   for (const v of mine) {
     const budget = budgetOf(state, v, 'attack');
-    const spots: (Vec | null)[] = [null, ...candidates(v, budget).filter((c) => !checkMove(state, v, c, budget))];
+    const spots: (Vec | null)[] = [...(inOwnBase(state, v) ? [] : [null]), ...candidates(state, v, budget).filter((c) => !checkMove(state, v, c, budget))];
     for (const spot of spots) {
       const from = spot ?? v;
       const moved = { ...v, x: from.x, y: from.y };
@@ -163,7 +171,7 @@ function findDrive(state: GameState, slot: number): { vehicle: Vehicle; dest: Ve
     const cur = fieldAt(state, field, v);
     if (!Number.isFinite(cur) || cur === 0) continue;
     const budget = budgetOf(state, v, 'drive');
-    for (const c of candidates(v, budget)) {
+    for (const c of candidates(state, v, budget)) {
       const fv = fieldAt(state, field, c);
       if (!Number.isFinite(fv)) continue;
       // Panzer bevorzugen, Fahrzeuge in der Kaserne sollen auch mal raus
@@ -181,7 +189,7 @@ function bestBridgeStep(state: GameState, b: Vehicle): Vec | null {
   const mid = (m.riverTop + m.riverBottom) / 2;
   let best: Vec | null = null;
   let bestScore = Math.abs(b.y - mid) + 0.01;
-  for (const c of candidates(b, BRIDGE_STEPS)) {
+  for (const c of candidates(state, b, BRIDGE_STEPS)) {
     // Richtung Fluss, dabei ein wenig Richtung Kartenmitte (x) ziehen
     const score = Math.abs(c.y - mid) + Math.abs(c.x - m.width / 2) * 0.02;
     if (score >= bestScore) continue;

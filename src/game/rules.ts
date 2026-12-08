@@ -181,6 +181,21 @@ export function moveBudget(state: GameState, v: Vehicle, mode: TurnMode): number
   return Math.max(0, base - (state.turn.bridgeMoved ? BRIDGE_PENALTY : 0));
 }
 
+/** Steht das Fahrzeug noch in seiner Kaserne? */
+export function inOwnBase(state: GameState, v: Vehicle) {
+  return !v.leftBase && inRect(v, state.map.bases[v.owner]);
+}
+
+/**
+ * Von wo aus wird gezählt? In der Kaserne wird nicht gefahren: der erste Zug
+ * beginnt an der Kasernenmauer, an der Stelle, die dem Ziel am nächsten ist.
+ */
+export function moveOrigin(state: GameState, v: Vehicle, to: Vec): Vec {
+  if (!inOwnBase(state, v)) return { x: v.x, y: v.y };
+  const b = state.map.bases[v.owner];
+  return { x: Math.max(b.x, Math.min(b.x + b.w, to.x)), y: Math.max(b.y, Math.min(b.y + b.h, to.y)) };
+}
+
 /** Prüft eine Fahrt. Gibt eine Fehlermeldung zurück oder null, wenn alles erlaubt ist. */
 export function checkMove(state: GameState, v: Vehicle, to: Vec, budget: number): string | null {
   const map = state.map;
@@ -188,15 +203,21 @@ export function checkMove(state: GameState, v: Vehicle, to: Vec, budget: number)
     return 'Nur ganze oder halbe Kästchen.';
   }
   if (to.x === v.x && to.y === v.y) return 'Das Fahrzeug steht schon dort.';
-  if (distance(v, to) > budget + 1e-6) return 'So weit kann es nicht fahren.';
-  if (to.x < 0.5 || to.y < 0.5 || to.x > map.width - 0.5 || to.y > map.height - 0.5) return 'Nicht über den Rand.';
-  const len = Math.hypot(to.x - v.x, to.y - v.y);
-  const steps = Math.max(2, Math.ceil(len / 0.1));
-  let left = v.leftBase;
   const ownBase = map.bases[v.owner];
+  const fromBase = inOwnBase(state, v);
+  if (fromBase && !(to.x >= ownBase.x + ownBase.w || to.y >= ownBase.y + ownBase.h || to.x <= ownBase.x || to.y <= ownBase.y)) {
+    return 'In der Kaserne wird nicht gefahren. Wähle ein Ziel außerhalb der Mauer.';
+  }
+  const from = moveOrigin(state, v, to);
+  const dist = distance(from, to);
+  if (fromBase && dist < 0.5) return 'Fahr ein Stück aus der Kaserne heraus.';
+  if (dist > budget + 1e-6) return 'So weit kann es nicht fahren.';
+  if (to.x < 0.5 || to.y < 0.5 || to.x > map.width - 0.5 || to.y > map.height - 0.5) return 'Nicht über den Rand.';
+  const steps = Math.max(2, Math.ceil(dist / 0.1));
+  let left = v.leftBase || fromBase;
   for (let i = 1; i <= steps; i++) {
     const t = i / steps;
-    const p = { x: v.x + (to.x - v.x) * t, y: v.y + (to.y - v.y) * t };
+    const p = { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };
     for (const m of map.mountains) {
       if (Math.hypot(p.x - m.x, p.y - m.y) < m.r + 0.35) return 'Da ist ein Berg im Weg.';
     }
@@ -317,6 +338,8 @@ export function applyAction(prev: GameState, slot: number, action: Action): Appl
     }
     case 'skipMove': {
       if (!turn.vehicleId || turn.mode !== 'attack') return fail('Nur beim Schießen möglich.');
+      const sv = state.vehicles.find((x) => x.id === turn.vehicleId);
+      if (sv && inOwnBase(state, sv)) return fail('Aus der Kaserne heraus kann man nicht schießen. Fahr zuerst hinaus.');
       turn.moved = true;
       return { ok: true, state };
     }
@@ -324,7 +347,8 @@ export function applyAction(prev: GameState, slot: number, action: Action): Appl
       const v = state.vehicles.find((x) => x.id === turn.vehicleId);
       if (!v || turn.mode !== 'attack' || v.type === 'bridge') return fail('Wähle zuerst „Fahren + Schießen“.');
       if (!Number.isFinite(action.angle) || !Number.isFinite(action.range)) return fail('Ungültiger Schuss.');
-      turn.moved = true;
+      if (!turn.moved) return fail('Erst fahren (oder „Ohne Fahren schießen“), dann schießen.');
+      if (inOwnBase(state, v)) return fail('Aus der Kaserne heraus kann man nicht schießen.');
       const range = Math.min(MAX_RANGE, Math.max(MIN_RANGE, action.range));
       v.heading = action.angle;
       const res = traceShot(state, v, action.angle, range);

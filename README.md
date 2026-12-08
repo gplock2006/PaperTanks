@@ -21,7 +21,8 @@ mit Panzern ▲, Autos ▬ und einer Brücke ■. Wer zuletzt noch Fahrzeuge hat
 - Der Bewegungsbereich ist ein Kreis (Luftlinie), halbe Kästchen sind erlaubt. Zurück in die Kaserne geht nicht.
 - Liegt die Brücke auf dem Fluss, bleibt sie dort und alle dürfen darüber fahren.
 - Wer anfängt, wird ausgewürfelt, danach geht es im Uhrzeigersinn weiter.
-- Fahrzeuge in der Kaserne können nicht getroffen werden.
+- In der Kaserne wird nicht gefahren: der erste Zug eines Fahrzeugs zählt ab der Kasernenmauer.
+- Fahrzeuge in der Kaserne können nicht getroffen werden und auch nicht schießen.
 - Berge halten Schüsse auf. Eigene Fahrzeuge (und die des Teampartners) kann man nicht treffen.
 - Schießen: Zeiger auf der Karte ausrichten, dann schnell über das rote Feld wischen.
   Je schneller gewischt wird, desto weiter fliegt der Schuss.

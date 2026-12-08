@@ -3,7 +3,7 @@ import { applyAction, checkMove, createGame, rng, traceShot } from '../src/game/
 import { planBotTurn } from '../src/game/bot';
 import type { GameState } from '../src/game/types';
 
-const two = () => createGame([{ slot: 0, name: 'A', kind: 'human' }, { slot: 1, name: 'B', kind: 'bot' }], 'ffa', 42);
+const two = () => { const s = createGame([{ slot: 0, name: 'A', kind: 'human' }, { slot: 1, name: 'B', kind: 'bot' }], 'ffa', 42); s.turn.player = 0; return s; };
 
 describe('Regeln', () => {
   it('Panzer fährt 5 Kästchen, nicht 6', () => {
@@ -16,12 +16,25 @@ describe('Regeln', () => {
   });
   it('Brücke kostet dem Fahrzeug ein Kästchen', () => {
     let s = two();
-    let r = applyAction(s, 0, { type: 'moveBridge', to: { x: 5.5, y: 1.5 } });
+    let r = applyAction(s, 0, { type: 'moveBridge', to: { x: 4, y: 9 } });
     expect(r.ok).toBe(true); s = (r as any).state;
     r = applyAction(s, 0, { type: 'select', vehicleId: '0-tank-0', mode: 'drive' }); s = (r as any).state;
     const t = s.vehicles.find((v) => v.id === '0-tank-0')!;
-    expect(applyAction(s, 0, { type: 'move', to: { x: t.x, y: t.y + 5 } }).ok).toBe(false);
-    expect(applyAction(s, 0, { type: 'move', to: { x: t.x, y: t.y + 4 } }).ok).toBe(true);
+    // Panzer steht in der Kaserne (Mauer bei y=8): 4 Kästchen ab der Mauer
+    expect(applyAction(s, 0, { type: 'move', to: { x: t.x, y: 12.5 } }).ok).toBe(false);
+    expect(applyAction(s, 0, { type: 'move', to: { x: t.x, y: 12 } }).ok).toBe(true);
+  });
+  it('In der Kaserne wird nicht gefahren, gezählt wird ab der Mauer', () => {
+    const s = two();
+    s.map.mountains = [];
+    const car = s.vehicles.find((v) => v.id === '0-car-2')!; // steht bei (6.5, 4)
+    expect(checkMove(s, car, { x: 7, y: 6 }, 7)).toMatch(/Kaserne/);
+    expect(checkMove(s, car, { x: 15, y: 4 }, 7)).toBeNull(); // 7 ab der rechten Mauer (x=8)
+    expect(checkMove(s, car, { x: 15.5, y: 4 }, 7)).not.toBeNull();
+    // aus der Kaserne heraus darf nicht geschossen werden
+    let r = applyAction(s, 0, { type: 'select', vehicleId: car.id, mode: 'attack' });
+    expect(r.ok).toBe(true);
+    expect(applyAction((r as any).state, 0, { type: 'skipMove' }).ok).toBe(false);
   });
   it('Panzertreffer: Auto sofort zerstört, Panzer nach 2', () => {
     const s = two();
