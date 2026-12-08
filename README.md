@@ -1,5 +1,7 @@
 # PaperTanks
 
+## 🎮 [Jetzt spielen: gplock2006.github.io/PaperTanks](https://gplock2006.github.io/PaperTanks/)
+
 Panzer auf Karopapier: ein Spiel aus der Kindheit, jetzt online mit Freunden.
 Durch die Mitte des Blatts fließt ein Fluss, jeder Spieler hat in seiner Ecke eine Kaserne
 mit Panzern ▲, Autos ▬ und einer Brücke ■. Wer zuletzt noch Fahrzeuge hat, gewinnt.
