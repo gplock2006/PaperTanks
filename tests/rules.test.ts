@@ -20,9 +20,9 @@ describe('Regeln', () => {
     expect(r.ok).toBe(true); s = (r as any).state;
     r = applyAction(s, 0, { type: 'select', vehicleId: '0-tank-0', mode: 'drive' }); s = (r as any).state;
     const t = s.vehicles.find((v) => v.id === '0-tank-0')!;
-    // Panzer steht in der Kaserne (Mauer bei y=8): 4 Kästchen ab der Mauer
-    expect(applyAction(s, 0, { type: 'move', to: { x: t.x, y: 12.5 } }).ok).toBe(false);
-    expect(applyAction(s, 0, { type: 'move', to: { x: t.x, y: 12 } }).ok).toBe(true);
+    // Panzer steht in der Kaserne (Mauer bei y=8): 7 - 1 = 6 Kästchen ab der Mauer
+    expect(applyAction(s, 0, { type: 'move', to: { x: t.x, y: 14.5 } }).ok).toBe(false);
+    expect(applyAction(s, 0, { type: 'move', to: { x: t.x, y: 14 } }).ok).toBe(true);
   });
   it('In der Kaserne wird nicht gefahren, gezählt wird ab der Mauer', () => {
     const s = two();

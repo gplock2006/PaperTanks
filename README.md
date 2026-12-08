@@ -12,8 +12,8 @@ mit Panzern ▲, Autos ▬ und einer Brücke ■. Wer zuletzt noch Fahrzeuge hat
 
 | | Fahren | Fahren + Schießen | Lebenspunkte |
 |---|---|---|---|
-| ▲ Panzer | 5 Kästchen | 3 Kästchen, dann Schuss (Reichweite ⅓ der Karte) | 2 Panzertreffer oder 4 Autotreffer |
-| ▬ Auto | 7 Kästchen | 5 Kästchen, dann Schuss (Reichweite ⅙ der Karte) | 2 Panzertreffer oder 3 Autotreffer |
+| ▲ Panzer | 7 Kästchen | 5 Kästchen, dann Schuss (Reichweite ⅓ der Karte) | 2 Panzertreffer oder 4 Autotreffer |
+| ▬ Auto | 9 Kästchen | 7 Kästchen, dann Schuss (Reichweite ⅙ der Karte) | 2 Panzertreffer oder 3 Autotreffer |
 | ■ Brücke | 1,5 Kästchen | – | unzerstörbar |
 
 - Pro Zug wird genau ein Fahrzeug bewegt. Die Brücke darf zu Beginn des Zuges zusätzlich bewegt

@@ -11,8 +11,8 @@ export const TANKS_PER_PLAYER = 3;
 export const CARS_PER_PLAYER = 3;
 
 export const STEPS: Record<'tank' | 'car', Record<TurnMode, number>> = {
-  tank: { drive: 5, attack: 3 },
-  car: { drive: 7, attack: 5 },
+  tank: { drive: 7, attack: 5 },
+  car: { drive: 9, attack: 7 },
 };
 export const BRIDGE_STEPS = 1.5;
 export const BRIDGE_PENALTY = 1; // Brücke bewegt -> Fahrzeug hat 1 Kästchen weniger
