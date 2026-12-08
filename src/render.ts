@@ -27,7 +27,7 @@ export interface Overlay {
   range?: { center: Vec; steps: number; base?: { x: number; y: number; w: number; h: number } } | null;
   preview?: { from: Vec; to: Vec; ok: boolean; shape: Vehicle } | null;
   aim?: { from: Vec; angle: number } | null;
-  shotRange?: { center: Vec; r: number } | null; // blasser Kreis: so weit kann geschossen werden
+  shotRange?: { center: Vec; r: number; faint?: boolean } | null; // blasser Kreis: so weit kann geschossen werden
   anim?: Map<string, Vec>; // animierte Positionen
   shotProgress?: Map<number, number>; // Index im shots-Array -> 0..1
   highlight?: string[]; // Fahrzeuge, die man antippen kann
@@ -181,8 +181,10 @@ export class Renderer {
     // Schussreichweite (blass)
     if (ov.shotRange) {
       const sr = ov.shotRange;
-      const dr = this.memo(`srange:${sr.center.x},${sr.center.y},${sr.r}`, () => [gen.circle(sr.center.x * P, sr.center.y * P, sr.r * 2 * P,
-        { stroke: 'rgba(214,40,40,0.35)', strokeWidth: 1.4, strokeLineDash: [6, 6], fill: 'rgba(214,40,40,0.06)', fillStyle: 'solid', roughness: 1, seed: 9 })]);
+      const dr = this.memo(`srange:${sr.center.x},${sr.center.y},${sr.r}:${sr.faint ? 1 : 0}`, () => [gen.circle(sr.center.x * P, sr.center.y * P, sr.r * 2 * P,
+        sr.faint
+          ? { stroke: 'rgba(214,40,40,0.3)', strokeWidth: 1.2, strokeLineDash: [4, 7], fill: 'rgba(214,40,40,0.03)', fillStyle: 'solid', roughness: 1, seed: 9 }
+          : { stroke: 'rgba(214,40,40,0.35)', strokeWidth: 1.4, strokeLineDash: [6, 6], fill: 'rgba(214,40,40,0.06)', fillStyle: 'solid', roughness: 1, seed: 9 })]);
       dr.forEach((x) => this.rc.draw(x));
     }
 
@@ -250,7 +252,7 @@ export class Renderer {
     // Zielzeiger
     if (ov.aim) {
       const a = ov.aim;
-      const len = 3.2;
+      const len = 1.5; // kurzer Zeiger (vorher 3,2)
       const ex = a.from.x + Math.cos(a.angle) * len, ey = a.from.y + Math.sin(a.angle) * len;
       ctx.strokeStyle = '#111';
       ctx.lineWidth = 2.2;
@@ -258,8 +260,8 @@ export class Renderer {
       ctx.beginPath();
       ctx.moveTo((a.from.x + Math.cos(a.angle) * 0.9) * P, (a.from.y + Math.sin(a.angle) * 0.9) * P);
       ctx.lineTo(ex * P, ey * P);
-      const hx = Math.cos(a.angle + Math.PI * 0.85) * P * 0.55, hy = Math.sin(a.angle + Math.PI * 0.85) * P * 0.55;
-      const kx = Math.cos(a.angle - Math.PI * 0.85) * P * 0.55, ky = Math.sin(a.angle - Math.PI * 0.85) * P * 0.55;
+      const hx = Math.cos(a.angle + Math.PI * 0.8) * P * 0.35, hy = Math.sin(a.angle + Math.PI * 0.8) * P * 0.35;
+      const kx = Math.cos(a.angle - Math.PI * 0.8) * P * 0.35, ky = Math.sin(a.angle - Math.PI * 0.8) * P * 0.35;
       ctx.moveTo(ex * P, ey * P); ctx.lineTo(ex * P + hx, ey * P + hy);
       ctx.moveTo(ex * P, ey * P); ctx.lineTo(ex * P + kx, ey * P + ky);
       ctx.stroke();

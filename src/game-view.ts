@@ -313,7 +313,7 @@ export class GameView {
   // -------------------------------------------------------------------------
   /** Feuerknopf: erst zielen, dann bewusst drücken */
   private fireButton() {
-    return h('button', { class: 'firebtn', onClick: () => this.fire() }, h('span', { class: 'boom' }, '💥'), ' FEUER!');
+    return h('button', { class: 'firebtn', onClick: () => this.fire() }, h('span', { class: 'boom' }, '✹'), ' FEUER! ', h('span', { class: 'boom' }, '✹'));
   }
 
   /** Drehstreifen: mit dem Finger (oder der Maus) nach links/rechts ziehen dreht den Zeiger. */
@@ -568,6 +568,11 @@ export class GameView {
       ov.selected = t.vehicleId;
     } else if (ph === 'wait' && t.vehicleId) {
       ov.selected = t.vehicleId;
+    }
+    // Schon beim Anwählen dezent zeigen, wie weit das Fahrzeug schießen kann
+    if (!ov.shotRange) {
+      const sel = ph === 'move' ? mover : (ph === 'idle' || ph === 'choose') && this.pending ? this.vehicle(this.pending) : null;
+      if (sel && isCombat(sel) && sel.owner === me) ov.shotRange = { center: sel, r: shotRange(sel.type, st.map.width), faint: true };
     }
     if (mover) {
       ov.range = { center: mover, steps: budget, base: inOwnBase(st, mover) ? st.map.bases[mover.owner] : undefined };
