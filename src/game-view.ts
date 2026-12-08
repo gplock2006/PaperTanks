@@ -37,6 +37,10 @@ export class GameView {
   private shotAnim: { index: number; start: number } | null = null;
   private raf = 0;
   private toastTimer = 0;
+  private logOpen = false;
+  private logBtn!: HTMLButtonElement;
+  private noteEl!: HTMLDivElement;
+  private noteTimer = 0;
   private lastTurnKey = '';
   private hudKey = '';
   private camInit = false;
@@ -44,7 +48,9 @@ export class GameView {
   constructor(parent: HTMLElement, private s: Session, private onLeave: () => void) {
     this.canvas = h('canvas', { id: 'board' });
     this.badge = h('div', { class: 'turnbadge' });
-    this.logEl = h('div', { class: 'log' });
+    this.logEl = h('div', { class: 'log', onClick: () => this.toggleLog(false) });
+    this.logBtn = h('button', { class: 'small logbtn', onClick: () => this.toggleLog() }, '☰ Züge');
+    this.noteEl = h('div', { class: 'lognote', style: 'opacity:0' });
     this.hud = h('div', { class: 'hud' });
     this.toastEl = h('div', { class: 'toast', style: 'opacity:0' });
     const zoom = h('div', { class: 'zoombtns' },
@@ -54,8 +60,8 @@ export class GameView {
     );
     this.root = h('div', { id: 'game' },
       this.canvas,
-      h('div', { class: 'topbar' }, this.badge, h('div', { class: 'spacer' }), h('button', { class: 'small', onClick: () => this.confirmLeave() }, '☰ Menü')),
-      zoom, this.logEl, this.hud, this.toastEl,
+      h('div', { class: 'topbar' }, this.badge, h('div', { class: 'spacer' }), this.logBtn, h('button', { class: 'small', onClick: () => this.confirmLeave() }, '☰ Menü')),
+      zoom, this.logEl, this.noteEl, this.hud, this.toastEl,
     );
     parent.replaceChildren(this.root);
     this.r = new Renderer(this.canvas);
@@ -78,6 +84,32 @@ export class GameView {
   };
 
   get state() { return this.s.state!; }
+
+  /** Handy: Zugliste über den Knopf „Züge“ auf- und zuklappen (am breiten Bildschirm immer sichtbar) */
+  private toggleLog(open = !this.logOpen) {
+    this.logOpen = open;
+    this.root.classList.toggle('logopen', open);
+    this.logBtn.classList.toggle('on', open);
+    if (this.s.state) this.renderChrome();
+  }
+
+  /** Breiter Bildschirm: passt die Karte in die Breite, nach links rücken, damit rechts Platz für die Zugliste bleibt */
+  private leaveRoomForLog(size: number) {
+    if (window.innerWidth <= 760) return;
+    const mapPx = (size + 2) * this.r.zoom;
+    if (mapPx >= this.r.w) return;
+    const shift = Math.min(150, (this.r.w - mapPx) / 2 - 10);
+    if (shift <= 0) return;
+    this.r.cx = size / 2 + shift / this.r.zoom;
+  }
+
+  /** Handy: neuer Zug kurz als kleiner Hinweis, solange die Liste zu ist */
+  private note(msg: string) {
+    this.noteEl.textContent = msg;
+    this.noteEl.style.opacity = '1';
+    clearTimeout(this.noteTimer);
+    this.noteTimer = window.setTimeout(() => { this.noteEl.style.opacity = '0'; }, 3200);
+  }
 
   // -------------------------------------------------------------------------
   // Neuer Spielstand
@@ -106,6 +138,7 @@ export class GameView {
       }
       if (st.log.length !== this.prev.log.length || st.log[st.log.length - 1] !== this.prev.log[this.prev.log.length - 1]) {
         const msg = st.log[st.log.length - 1];
+        this.note(msg);
         if (/trifft|zerstört|Brücke|Verbindung|wieder da|keine Fahrzeuge/.test(msg)) this.toast(msg);
       }
     }
@@ -164,7 +197,7 @@ export class GameView {
     const color = PEN_COLORS[st.turn.player];
     this.badge.style.color = color;
     this.badge.textContent = st.winner ? 'Spiel vorbei' : this.isMyTurn() ? 'Du bist dran!' : `${cur?.name ?? '?'} (${PEN_NAMES[st.turn.player]}) ist dran`;
-    this.logEl.replaceChildren(...st.log.slice(-3).map((l) => h('div', {}, l)));
+    this.logEl.replaceChildren(...st.log.slice(this.logOpen ? -10 : -3).map((l) => h('div', {}, l)));
     this.renderHud();
     if (st.winner) this.showGameOver();
   }
@@ -445,6 +478,7 @@ export class GameView {
     this.r.zoom = this.r.fitZoom(size);
     this.r.cx = size / 2; this.r.cy = size / 2 + 50 / this.r.zoom;
     this.r.clampCamera(size);
+    this.leaveRoomForLog(size);
     this.draw();
   }
 
@@ -458,6 +492,7 @@ export class GameView {
     this.r.cx = b.x + b.w / 2;
     this.r.cy = b.y + b.h / 2 + (b.y === 0 ? 4 : 0);
     this.r.clampCamera(st.map.width);
+    this.leaveRoomForLog(st.map.width);
   }
 
   /** Karte verschieben, falls der Punkt gerade nicht zu sehen ist. */
