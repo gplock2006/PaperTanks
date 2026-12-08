@@ -205,3 +205,11 @@ button.link { border: none; box-shadow: none; background: none; text-decoration:
   70% { transform: rotate(15deg) scale(1.1); opacity: 1; }
   100% { transform: rotate(0) scale(1); }
 }
+
+.aimdial {
+  margin-top: 8px; height: 46px;
+  display: flex; align-items: center; justify-content: center;
+  border: 2.5px solid var(--ink); border-radius: 23px;
+  font-size: 20px; touch-action: none; cursor: ew-resize;
+  background: repeating-linear-gradient(90deg, rgba(31, 42, 68, 0.12) 0 2px, transparent 2px 14px);
+}

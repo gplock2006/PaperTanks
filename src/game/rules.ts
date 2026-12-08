@@ -11,18 +11,23 @@ export const TANKS_PER_PLAYER = 3;
 export const CARS_PER_PLAYER = 3;
 
 export const STEPS: Record<'tank' | 'car', Record<TurnMode, number>> = {
-  tank: { drive: 5, attack: 2 },
+  tank: { drive: 5, attack: 3 },
   car: { drive: 7, attack: 5 },
 };
 export const BRIDGE_STEPS = 1.5;
 export const BRIDGE_PENALTY = 1; // Brücke bewegt -> Fahrzeug hat 1 Kästchen weniger
 
-// Lebenspunkte: Panzer 2 Panzertreffer / 4 Autotreffer, Auto 1 Panzertreffer / 2 Autotreffer
-export const MAX_HP: Record<'tank' | 'car', number> = { tank: 4, car: 2 };
+// Lebenspunkte: Panzer 2 Panzertreffer / 4 Autotreffer, Auto 2 Panzertreffer / 3 Autotreffer
+export const MAX_HP: Record<'tank' | 'car', number> = { tank: 4, car: 3 };
 export const DAMAGE: Record<'tank' | 'car', number> = { tank: 2, car: 1 };
 export const HIT_RADIUS: Record<VehicleType, number> = { tank: 0.75, car: 0.65, bridge: 0 };
 export const MIN_RANGE = 1;
-export const MAX_RANGE = 45;
+/** Feste Schussreichweite: Panzer ein Drittel der Karte, Auto halb so weit */
+export function shotRange(type: VehicleType, mapWidth: number): number {
+  if (type === 'tank') return Math.round((mapWidth / 3) * 2) / 2;
+  if (type === 'car') return Math.round((mapWidth / 6) * 2) / 2;
+  return 0;
+}
 export const BRIDGE_HALF_WIDTH = 1; // gelegte Brücke ist 2 Kästchen breit
 
 // Reihenfolge im Uhrzeigersinn: oben links, oben rechts, unten rechts, unten links
@@ -354,7 +359,7 @@ export function applyAction(prev: GameState, slot: number, action: Action): Appl
       if (!Number.isFinite(action.angle) || !Number.isFinite(action.range)) return fail('Ungültiger Schuss.');
       if (!turn.moved) return fail('Erst fahren (oder „Ohne Fahren schießen“), dann schießen.');
       if (inOwnBase(state, v)) return fail('Aus der Kaserne heraus kann man nicht schießen.');
-      const range = Math.min(MAX_RANGE, Math.max(MIN_RANGE, action.range));
+      const range = Math.min(shotRange(v.type, state.map.width), Math.max(MIN_RANGE, action.range));
       v.heading = action.angle;
       const res = traceShot(state, v, action.angle, range);
       state.shots.push({ from: { x: v.x, y: v.y }, to: res.to, owner: slot, hit: res.hit?.id ?? null, turn: state.turnNumber });

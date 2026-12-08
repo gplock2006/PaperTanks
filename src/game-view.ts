@@ -2,12 +2,13 @@ import { h } from './dom';
 import { HostSession, type Session } from './net';
 import { PEN_COLORS, PEN_NAMES, Renderer, type Overlay } from './render';
 import type { Action, GameState, Vec, Vehicle } from './game/types';
-import { BRIDGE_STEPS, MAX_RANGE, TYPE_NAME, TYPE_THE, checkMove, inOwnBase, isAlive, isCombat, moveBudget, playerOf, snapHalf } from './game/rules';
+import { BRIDGE_STEPS, TYPE_NAME, shotRange, TYPE_THE, checkMove, inOwnBase, isAlive, isCombat, moveBudget, playerOf, snapHalf } from './game/rules';
 
 type Phase = 'wait' | 'idle' | 'choose' | 'move' | 'bridge' | 'aim' | 'over';
 
-// Wischgeschwindigkeit (Pixel pro Millisekunde) -> Reichweite in Kästchen
-const RANGE_PER_SPEED = 8;
+// Drehung des Zeigers pro Scroll-Pixel bzw. pro Pixel auf dem Drehstreifen (Radiant)
+const AIM_PER_WHEEL = 0.0006;
+const AIM_PER_DRAG = 0.005;
 
 interface Ptr { x: number; y: number; sx: number; sy: number; type: string; moved: boolean }
 
@@ -234,7 +235,8 @@ export class GameView {
         break;
       }
       case 'aim': {
-        kids.push(msg('Zielen: Tippe oder zieh auf der Karte, um den Zeiger zu drehen. Dann schnell über das rote Feld wischen!'));
+        kids.push(msg('Zielen: Scrollen (oder auf dem Streifen ziehen) dreht den Zeiger. Dann schnell über das rote Feld wischen!'));
+        kids.push(this.aimDial());
         kids.push(this.swipePad());
         break;
       }
@@ -312,12 +314,39 @@ export class GameView {
     return pad;
   }
 
+  /** Drehstreifen: mit dem Finger (oder der Maus) nach links/rechts ziehen dreht den Zeiger. */
+  private aimDial() {
+    const dial = h('div', { class: 'aimdial' }, '⟲  Zeiger drehen  ⟳');
+    let lastX: number | null = null;
+    dial.addEventListener('pointerdown', (e) => { lastX = e.clientX; dial.setPointerCapture(e.pointerId); e.preventDefault(); });
+    dial.addEventListener('pointermove', (e) => {
+      if (lastX === null) return;
+      this.rotateAim((e.clientX - lastX) * AIM_PER_DRAG);
+      lastX = e.clientX;
+    });
+    const stop = () => { lastX = null; };
+    dial.addEventListener('pointerup', stop);
+    dial.addEventListener('pointercancel', stop);
+    dial.addEventListener('wheel', (e) => { e.preventDefault(); this.rotateAim((e.deltaY + e.deltaX) * AIM_PER_WHEEL * (e.deltaMode ? 40 : 1)); }, { passive: false });
+    return dial;
+  }
+
+  private rotateAim(da: number) {
+    if (this.aim === null) return;
+    this.aim += da;
+    this.draw();
+  }
+
   private fire(speed: number) {
     if (this.aim === null) return;
-    const range = Math.max(1, Math.min(MAX_RANGE, speed * RANGE_PER_SPEED));
+    const v = this.vehicle(this.state.turn.vehicleId);
+    if (!v) return;
+    // Der Schuss fliegt immer bis zum Rand des Reichweitenkreises, das Wischen löst ihn aus
+    void speed;
+    const range = shotRange(v.type, this.state.map.width);
     // Wie mit dem Stift: ein kleines bisschen Zittern
     const angle = this.aim + (Math.random() - 0.5) * 0.03;
-    if (this.act({ type: 'shoot', angle, range })) this.toast(`Schuss! ${Math.round(range)} Kästchen`);
+    if (this.act({ type: 'shoot', angle, range })) this.toast('Schuss!');
   }
 
   // -------------------------------------------------------------------------
@@ -329,7 +358,6 @@ export class GameView {
       c.setPointerCapture(e.pointerId);
       this.pointers.set(e.pointerId, { x: e.offsetX, y: e.offsetY, sx: e.offsetX, sy: e.offsetY, type: e.pointerType, moved: false });
       if (this.pointers.size === 2) this.startPinch();
-      else if (this.phase() === 'aim' && e.pointerType !== 'mouse') this.aimAt(e.offsetX, e.offsetY);
     });
     c.addEventListener('pointermove', (e) => {
       const p = this.pointers.get(e.pointerId);
@@ -338,10 +366,6 @@ export class GameView {
       p.x = e.offsetX; p.y = e.offsetY;
       if (Math.hypot(p.x - p.sx, p.y - p.sy) > 7) p.moved = true;
       if (this.pointers.size >= 2) { this.doPinch(); return; }
-      if (this.phase() === 'aim' && (e.pointerType !== 'mouse' || e.buttons === 1) && !(e.pointerType === 'mouse' && e.shiftKey)) {
-        this.aimAt(e.offsetX, e.offsetY);
-        return;
-      }
       if (p.moved) {
         this.r.cx -= dx / this.r.zoom;
         this.r.cy -= dy / this.r.zoom;
@@ -362,6 +386,11 @@ export class GameView {
     c.addEventListener('pointerleave', () => { this.hover = null; this.draw(); });
     c.addEventListener('wheel', (e) => {
       e.preventDefault();
+      // Beim Zielen dreht Scrollen den Zeiger (Mausrad oder zwei Finger auf dem Trackpad)
+      if (this.phase() === 'aim' && !e.ctrlKey) {
+        this.rotateAim((e.deltaY + e.deltaX) * AIM_PER_WHEEL * (e.deltaMode ? 40 : 1));
+        return;
+      }
       // Trackpad: zwei Finger schieben = verschieben, zusammenziehen (ctrlKey) = zoomen. Mausrad = zoomen.
       const wheelLike = e.deltaMode !== 0 || (e.deltaX === 0 && Math.abs(e.deltaY) >= 50 && Number.isInteger(e.deltaY));
       if (e.ctrlKey || wheelLike) {
@@ -440,15 +469,6 @@ export class GameView {
     this.r.clampCamera(this.state.map.width);
   }
 
-  private aimAt(sx: number, sy: number) {
-    const v = this.vehicle(this.state.turn.vehicleId);
-    if (!v) return;
-    const w = this.r.toWorld(sx, sy);
-    if (Math.hypot(w.x - v.x, w.y - v.y) < 0.3) return;
-    this.aim = Math.atan2(w.y - v.y, w.x - v.x);
-    this.draw();
-  }
-
   private onHover(sx: number, sy: number) {
     const ph = this.phase();
     if (ph === 'aim') return; // Maus zielt nur mit gedrückter Taste oder Klick
@@ -464,7 +484,7 @@ export class GameView {
     const w = this.r.toWorld(sx, sy);
     const me = this.s.mySlot;
     const own = (v: Vehicle) => v.owner === me && isAlive(v);
-    if (ph === 'aim') { this.aimAt(sx, sy); return; }
+    if (ph === 'aim') return; // gezielt wird nur per Scrollen / Drehstreifen
     if (ph === 'wait' || ph === 'over') return;
 
     if (ph === 'move' || ph === 'bridge') {
@@ -541,6 +561,7 @@ export class GameView {
     } else if (ph === 'aim') {
       const v = this.vehicle(t.vehicleId);
       if (v && this.aim !== null) ov.aim = { from: v, angle: this.aim };
+      if (v) ov.shotRange = { center: v, r: shotRange(v.type, st.map.width) };
       ov.selected = t.vehicleId;
     } else if (ph === 'wait' && t.vehicleId) {
       ov.selected = t.vehicleId;
