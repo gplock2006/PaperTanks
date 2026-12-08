@@ -2,7 +2,7 @@ import { h } from './dom';
 import { HostSession, type Session } from './net';
 import { PEN_COLORS, PEN_NAMES, Renderer, type Overlay } from './render';
 import type { Action, GameState, Vec, Vehicle } from './game/types';
-import { BRIDGE_STEPS, TYPE_NAME, shotRange, TYPE_THE, checkMove, inOwnBase, isAlive, isCombat, moveBudget, playerOf, snapHalf } from './game/rules';
+import { BRIDGE_PENALTY, BRIDGE_STEPS, TYPE_NAME, shotRange, TYPE_THE, checkMove, inOwnBase, isAlive, isCombat, moveBudget, playerOf, snapHalf } from './game/rules';
 
 type Phase = 'wait' | 'idle' | 'choose' | 'move' | 'bridge' | 'aim' | 'over';
 
@@ -222,7 +222,7 @@ export class GameView {
         break;
       }
       case 'idle': {
-        kids.push(msg(t.bridgeMoved ? 'Brücke bewegt. Jetzt ein Fahrzeug antippen (1 Kästchen weniger).' : 'Du bist dran! Tippe ein Fahrzeug an.'));
+        kids.push(msg(t.bridgeMoved ? `Brücke bewegt. Jetzt ein Fahrzeug antippen (${fmt(BRIDGE_PENALTY)} Kästchen weniger).` : 'Du bist dran! Tippe ein Fahrzeug an.'));
         const b = h('div', { class: 'btns' });
         if (this.canMoveBridge()) b.append(btn('■ Brücke bewegen', () => {
           this.bridgeMode = true;

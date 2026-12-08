@@ -14,8 +14,8 @@ export const STEPS: Record<'tank' | 'car', Record<TurnMode, number>> = {
   tank: { drive: 7, attack: 5 },
   car: { drive: 9, attack: 7 },
 };
-export const BRIDGE_STEPS = 3.5;
-export const BRIDGE_PENALTY = 1; // Brücke bewegt -> Fahrzeug hat 1 Kästchen weniger
+export const BRIDGE_STEPS = 5;
+export const BRIDGE_PENALTY = 2.5; // Brücke bewegt -> Fahrzeug hat 2,5 Kästchen weniger
 
 // Lebenspunkte: Panzer 2 Panzertreffer / 4 Autotreffer, Auto 2 Panzertreffer / 3 Autotreffer
 export const MAX_HP: Record<'tank' | 'car', number> = { tank: 4, car: 3 };
@@ -68,13 +68,16 @@ export function generateMap(seed: number): GameMap {
   const riverTop = H / 2 - 1, riverBottom = H / 2 + 1;
   const r = rng(seed);
   // Berge im oberen linken Viertel erzeugen und gespiegelt in alle Viertel setzen -> faire Karte
+  // Ein großer Berg auf der Mittellinie jeder Hälfte (oben/unten gespiegelt), damit es verschieden große Berge gibt
+  const big = { x: W / 2, y: 9 + r() * 6, r: 3.5 + r() * 1.5 };
   const quarter: { x: number; y: number; r: number }[] = [];
   let tries = 0;
   while (quarter.length < 3 && tries++ < 500) {
-    const m = { x: 3 + r() * 19, y: 4 + r() * 16, r: 1.5 + r() * 1.5 };
+    const m = { x: 3 + r() * 19, y: 4 + r() * 16, r: 1.2 + r() * 1.8 };
     if (m.x < BASE_SIZE + 3 + m.r && m.y < BASE_SIZE + 3 + m.r) continue; // nicht vor die Kaserne
     if (m.y + m.r > riverTop - 1.5) continue; // Platz am Ufer lassen
     if (m.x + m.r > W / 2 - 1) continue; // Mitte frei lassen
+    if (Math.hypot(big.x - m.x, big.y - m.y) < big.r + m.r + 3) continue;
     if (quarter.some((o) => Math.hypot(o.x - m.x, o.y - m.y) < o.r + m.r + 3)) continue;
     quarter.push(m);
   }
@@ -85,6 +88,7 @@ export function generateMap(seed: number): GameMap {
       mountains.push({ x: round2(mx), y: round2(my), r: round2(m.r), seed: seed + s++ });
     }
   }
+  for (const my of [big.y, H - big.y]) mountains.push({ x: big.x, y: round2(my), r: round2(big.r), seed: seed + s++ });
   return { width: W, height: H, riverTop, riverBottom, mountains, bases: [0, 1, 2, 3].map((i) => baseRect(i)), seed };
 }
 
