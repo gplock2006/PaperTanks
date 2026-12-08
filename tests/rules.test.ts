@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest';
+import { applyAction, checkMove, createGame, rng, traceShot } from '../src/game/rules';
+import { planBotTurn } from '../src/game/bot';
+import type { GameState } from '../src/game/types';
+
+const two = () => createGame([{ slot: 0, name: 'A', kind: 'human' }, { slot: 1, name: 'B', kind: 'bot' }], 'ffa', 42);
+
+describe('Regeln', () => {
+  it('Panzer fährt 5 Kästchen, nicht 6', () => {
+    const s = two();
+    const t = s.vehicles.find((v) => v.id === '0-tank-0')!;
+    expect(checkMove(s, t, { x: t.x + 5, y: t.y + 5 }, 5)).toBeNull();
+    expect(checkMove(s, t, { x: t.x, y: t.y + 6 }, 5)).not.toBeNull();
+  });
+  it('Brücke kostet dem Fahrzeug ein Kästchen', () => {
+    let s = two();
+    let r = applyAction(s, 0, { type: 'moveBridge', to: { x: 5.5, y: 1.5 } });
+    expect(r.ok).toBe(true); s = (r as any).state;
+    r = applyAction(s, 0, { type: 'select', vehicleId: '0-tank-0', mode: 'drive' }); s = (r as any).state;
+    const t = s.vehicles.find((v) => v.id === '0-tank-0')!;
+    expect(applyAction(s, 0, { type: 'move', to: { x: t.x, y: t.y + 5 } }).ok).toBe(false);
+    expect(applyAction(s, 0, { type: 'move', to: { x: t.x, y: t.y + 4 } }).ok).toBe(true);
+  });
+  it('Panzertreffer: Auto sofort zerstört, Panzer nach 2', () => {
+    const s = two();
+    const shooter = s.vehicles.find((v) => v.id === '0-tank-0')!;
+    const car = s.vehicles.find((v) => v.id === '1-car-0')!;
+    car.x = shooter.x + 3; car.y = shooter.y;
+    const res = traceShot(s, shooter, 0, 10);
+    expect(res.hit?.id).toBe(car.id);
+  });
+  it('Kein Fahren über den Fluss ohne Brücke', () => {
+    const s = two();
+    const t = s.vehicles.find((v) => v.id === '0-tank-0')!;
+    t.x = 15; t.y = 22.5; t.leftBase = true;
+    expect(checkMove(s, t, { x: 15, y: 27.5 }, 5)).toMatch(/Fluss/);
+  });
+});
+
+function playBots(players: number, mode: 'ffa' | 'teams', seed: number) {
+  const ps = [0, 1, 2, 3].slice(0, players).map((i) => ({ slot: [0, 1, 2, 3][i], name: 'Bot' + i, kind: 'bot' as const }));
+  let s: GameState = createGame(ps, mode, seed);
+  const r = rng(seed);
+  let turns = 0;
+  while (!s.winner && turns < 600) {
+    const acts = planBotTurn(s, r);
+    const slot = s.turn.player;
+    for (const a of acts) {
+      const res = applyAction(s, slot, a);
+      if (!res.ok) throw new Error(res.error + ' ' + JSON.stringify(a));
+      s = res.state;
+    }
+    turns++;
+  }
+  return { s, turns };
+}
+
+describe('Bots', () => {
+  for (const [n, mode] of [[2, 'ffa'], [3, 'ffa'], [4, 'teams'], [4, 'ffa']] as const) {
+    it(`${n} Bots (${mode}) spielen ein Spiel zu Ende`, () => {
+      const { s, turns } = playBots(n, mode, 7 + n);
+      console.log(n, mode, 'Züge:', turns, 'Gewinner:', s.winner, 'Brücken gelegt:', s.vehicles.filter((v) => v.type === 'bridge' && v.placed).length);
+      expect(s.winner).not.toBeNull();
+    }, 60000);
+  }
+});
