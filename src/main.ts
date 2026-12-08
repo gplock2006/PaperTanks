@@ -62,6 +62,7 @@ function menu(error = '') {
         h('div', { class: 'row' }, code, h('button', { style: 'flex:0 0 auto', onClick: () => { const n = needName(); if (n) join(n, code.value, err); } }, 'Beitreten')),
         h('button', { class: 'wide link', onClick: rules }, 'Spielregeln')),
     err,
+    h('p', { class: 'legal' }, h('a', { href: './datenschutz.html' }, 'Datenschutz')),
   );
   if (!name.value) name.focus();
 }
@@ -81,11 +82,11 @@ function rules() {
       h('p', {}, 'Pro Zug bewegst du genau ein Fahrzeug. Du fährst in einem Kreis um dein Fahrzeug, also in jede Richtung gleich weit, auch auf halbe Kästchen. In der Kaserne wird nicht gefahren: Beim ersten Zug zählst du ab der Kasernenmauer. Wer die Kaserne verlassen hat, kann nicht mehr zurück.'),
       h('p', {}, '▲ Panzer: 7 Kästchen fahren, oder 5 Kästchen und dann schießen. Schussweite: ein Drittel der Karte.'),
       h('p', {}, '▬ Auto: 9 Kästchen fahren, oder 7 Kästchen und dann schießen. Macht halb so viel Schaden wie ein Panzer und schießt halb so weit.'),
-      h('p', {}, '■ Brücke: 3,5 Kästchen. Sie wird zu Beginn des Zuges zusätzlich bewegt, dann hat dein Fahrzeug 1 Kästchen weniger. Fährst du sie auf den Fluss, liegt sie fest und alle dürfen darüber fahren.'),
+      h('p', {}, '■ Brücke: 5 Kästchen. Sie wird zu Beginn des Zuges zusätzlich bewegt, dann hat dein Fahrzeug 2,5 Kästchen weniger. Fährst du sie auf den Fluss, liegt sie fest und alle dürfen darüber fahren.'),
       h('h3', {}, 'Treffer'),
       h('p', {}, 'Ein Panzer hält 2 Panzertreffer oder 4 Autotreffer aus. Ein Auto hält 2 Panzertreffer oder 3 Autotreffer aus. Eigene Fahrzeuge (und im Team die deines Partners) kannst du nicht treffen. In der Kaserne ist jedes Fahrzeug sicher, kann von dort aber auch nicht schießen.'),
       h('h3', {}, 'Schießen'),
-      h('p', {}, 'Dreh den Zeiger durch Scrollen (Mausrad oder zwei Finger auf dem Trackpad) oder indem du auf dem Drehstreifen nach links oder rechts ziehst. Dann wischst du schnell über das rote Feld, um abzufeuern. Der Schuss fliegt immer bis zum Rand des blassen roten Kreises, außer er trifft vorher etwas.'),
+      h('p', {}, 'Dreh den Zeiger durch Scrollen (Mausrad oder zwei Finger auf dem Trackpad) oder indem du auf dem Drehstreifen nach links oder rechts ziehst. Dann drückst du auf den roten Knopf „FEUER!“. Der Schuss fliegt immer bis zum Rand des blassen roten Kreises, außer er trifft vorher etwas.'),
       h('h3', {}, 'Steuerung'),
       h('p', {}, 'Karte verschieben: mit einem Finger ziehen (oder Maus). Zoomen: zwei Finger, Mausrad oder die + / − Knöpfe.'),
     ),

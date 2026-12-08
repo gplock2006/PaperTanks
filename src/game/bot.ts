@@ -39,7 +39,9 @@ export function planBotTurn(state: GameState, rand: () => number = Math.random):
     else apply({ type: 'skipMove' });
     const shooter = s.vehicles.find((v) => v.id === attack!.vehicle.id)!;
     const ideal = Math.atan2(attack.target.y - shooter.y, attack.target.x - shooter.x);
-        const angle = ideal + (rand() + rand() - 1) * 0.045;
+    // Bots zittern etwas und verziehen ab und zu richtig, damit sie auch mal danebenschießen
+    let angle = ideal + (rand() + rand() - 1) * 0.045;
+    if (rand() < 0.3) angle += (rand() < 0.5 ? -1 : 1) * (0.08 + rand() * 0.12);
     apply({ type: 'shoot', angle, range: shotRange(shooter.type, s.map.width) });
     return actions;
   }

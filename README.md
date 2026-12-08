@@ -16,17 +16,17 @@ mit Panzern ▲, Autos ▬ und einer Brücke ■. Wer zuletzt noch Fahrzeuge hat
 |---|---|---|---|
 | ▲ Panzer | 7 Kästchen | 5 Kästchen, dann Schuss (Reichweite ⅓ der Karte) | 2 Panzertreffer oder 4 Autotreffer |
 | ▬ Auto | 9 Kästchen | 7 Kästchen, dann Schuss (Reichweite ⅙ der Karte) | 2 Panzertreffer oder 3 Autotreffer |
-| ■ Brücke | 3,5 Kästchen | – | unzerstörbar |
+| ■ Brücke | 5 Kästchen | – | unzerstörbar |
 
 - Pro Zug wird genau ein Fahrzeug bewegt. Die Brücke darf zu Beginn des Zuges zusätzlich bewegt
-  werden, dann hat das Fahrzeug 1 Kästchen weniger.
+  werden, dann hat das Fahrzeug 2,5 Kästchen weniger.
 - Der Bewegungsbereich ist ein Kreis (Luftlinie), halbe Kästchen sind erlaubt. Zurück in die Kaserne geht nicht.
 - Liegt die Brücke auf dem Fluss, bleibt sie dort und alle dürfen darüber fahren.
 - Wer anfängt, wird ausgewürfelt, danach geht es im Uhrzeigersinn weiter.
 - In der Kaserne wird nicht gefahren: der erste Zug eines Fahrzeugs zählt ab der Kasernenmauer.
 - Fahrzeuge in der Kaserne können nicht getroffen werden und auch nicht schießen.
 - Berge halten Schüsse auf. Eigene Fahrzeuge (und die des Teampartners) kann man nicht treffen.
-- Schießen: Zeiger per Scrollen (oder Drehstreifen am Handy) ausrichten, dann über das rote Feld wischen, um abzufeuern.
+- Schießen: Zeiger per Scrollen (oder Drehstreifen am Handy) ausrichten, dann auf den Knopf „FEUER!“ drücken.
   Der Schuss fliegt immer bis zum Rand der festen Reichweite (blasser Kreis), außer er trifft vorher etwas.
 
 ## Wie das Online-Spiel funktioniert
@@ -55,5 +55,5 @@ GitHub baut automatisch:
 - `src/game/bot.ts` – Computergegner
 - `src/net.ts` – Lobby und Online-Verbindung
 - `src/render.ts` – Zeichnung im Buntstift-/Kuli-Stil (rough.js)
-- `src/game-view.ts` – Steuerung im Spiel (Tippen, Zoomen, Zielen, Wischen)
+- `src/game-view.ts` – Steuerung im Spiel (Tippen, Zoomen, Zielen, Feuerknopf)
 - `src/main.ts` – Menüs und Lobby

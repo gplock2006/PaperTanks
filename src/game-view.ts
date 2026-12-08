@@ -2,7 +2,7 @@ import { h } from './dom';
 import { HostSession, type Session } from './net';
 import { PEN_COLORS, PEN_NAMES, Renderer, type Overlay } from './render';
 import type { Action, GameState, Vec, Vehicle } from './game/types';
-import { BRIDGE_STEPS, TYPE_NAME, shotRange, TYPE_THE, checkMove, inOwnBase, isAlive, isCombat, moveBudget, playerOf, snapHalf } from './game/rules';
+import { BRIDGE_PENALTY, BRIDGE_STEPS, TYPE_NAME, shotRange, TYPE_THE, checkMove, inOwnBase, isAlive, isCombat, moveBudget, playerOf, snapHalf } from './game/rules';
 
 type Phase = 'wait' | 'idle' | 'choose' | 'move' | 'bridge' | 'aim' | 'over';
 
@@ -37,6 +37,10 @@ export class GameView {
   private shotAnim: { index: number; start: number } | null = null;
   private raf = 0;
   private toastTimer = 0;
+  private logOpen = false;
+  private logBtn!: HTMLButtonElement;
+  private noteEl!: HTMLDivElement;
+  private noteTimer = 0;
   private lastTurnKey = '';
   private hudKey = '';
   private camInit = false;
@@ -44,7 +48,9 @@ export class GameView {
   constructor(parent: HTMLElement, private s: Session, private onLeave: () => void) {
     this.canvas = h('canvas', { id: 'board' });
     this.badge = h('div', { class: 'turnbadge' });
-    this.logEl = h('div', { class: 'log' });
+    this.logEl = h('div', { class: 'log', onClick: () => this.toggleLog(false) });
+    this.logBtn = h('button', { class: 'small logbtn', onClick: () => this.toggleLog() }, '☰ Züge');
+    this.noteEl = h('div', { class: 'lognote', style: 'opacity:0' });
     this.hud = h('div', { class: 'hud' });
     this.toastEl = h('div', { class: 'toast', style: 'opacity:0' });
     const zoom = h('div', { class: 'zoombtns' },
@@ -54,8 +60,8 @@ export class GameView {
     );
     this.root = h('div', { id: 'game' },
       this.canvas,
-      h('div', { class: 'topbar' }, this.badge, h('div', { class: 'spacer' }), h('button', { class: 'small', onClick: () => this.confirmLeave() }, '☰ Menü')),
-      zoom, this.logEl, this.hud, this.toastEl,
+      h('div', { class: 'topbar' }, this.badge, h('div', { class: 'spacer' }), this.logBtn, h('button', { class: 'small', onClick: () => this.confirmLeave() }, '☰ Menü')),
+      zoom, this.logEl, this.noteEl, this.hud, this.toastEl,
     );
     parent.replaceChildren(this.root);
     this.r = new Renderer(this.canvas);
@@ -78,6 +84,32 @@ export class GameView {
   };
 
   get state() { return this.s.state!; }
+
+  /** Handy: Zugliste über den Knopf „Züge“ auf- und zuklappen (am breiten Bildschirm immer sichtbar) */
+  private toggleLog(open = !this.logOpen) {
+    this.logOpen = open;
+    this.root.classList.toggle('logopen', open);
+    this.logBtn.classList.toggle('on', open);
+    if (this.s.state) this.renderChrome();
+  }
+
+  /** Breiter Bildschirm: passt die Karte in die Breite, nach links rücken, damit rechts Platz für die Zugliste bleibt */
+  private leaveRoomForLog(size: number) {
+    if (window.innerWidth <= 760) return;
+    const mapPx = (size + 2) * this.r.zoom;
+    if (mapPx >= this.r.w) return;
+    const shift = Math.min(150, (this.r.w - mapPx) / 2 - 10);
+    if (shift <= 0) return;
+    this.r.cx = size / 2 + shift / this.r.zoom;
+  }
+
+  /** Handy: neuer Zug kurz als kleiner Hinweis, solange die Liste zu ist */
+  private note(msg: string) {
+    this.noteEl.textContent = msg;
+    this.noteEl.style.opacity = '1';
+    clearTimeout(this.noteTimer);
+    this.noteTimer = window.setTimeout(() => { this.noteEl.style.opacity = '0'; }, 3200);
+  }
 
   // -------------------------------------------------------------------------
   // Neuer Spielstand
@@ -106,6 +138,7 @@ export class GameView {
       }
       if (st.log.length !== this.prev.log.length || st.log[st.log.length - 1] !== this.prev.log[this.prev.log.length - 1]) {
         const msg = st.log[st.log.length - 1];
+        this.note(msg);
         if (/trifft|zerstört|Brücke|Verbindung|wieder da|keine Fahrzeuge/.test(msg)) this.toast(msg);
       }
     }
@@ -164,7 +197,7 @@ export class GameView {
     const color = PEN_COLORS[st.turn.player];
     this.badge.style.color = color;
     this.badge.textContent = st.winner ? 'Spiel vorbei' : this.isMyTurn() ? 'Du bist dran!' : `${cur?.name ?? '?'} (${PEN_NAMES[st.turn.player]}) ist dran`;
-    this.logEl.replaceChildren(...st.log.slice(-3).map((l) => h('div', {}, l)));
+    this.logEl.replaceChildren(...st.log.slice(this.logOpen ? -10 : -3).map((l) => h('div', {}, l)));
     this.renderHud();
     if (st.winner) this.showGameOver();
   }
@@ -189,7 +222,7 @@ export class GameView {
         break;
       }
       case 'idle': {
-        kids.push(msg(t.bridgeMoved ? 'Brücke bewegt. Jetzt ein Fahrzeug antippen (1 Kästchen weniger).' : 'Du bist dran! Tippe ein Fahrzeug an.'));
+        kids.push(msg(t.bridgeMoved ? `Brücke bewegt. Jetzt ein Fahrzeug antippen (${fmt(BRIDGE_PENALTY)} Kästchen weniger).` : 'Du bist dran! Tippe ein Fahrzeug an.'));
         const b = h('div', { class: 'btns' });
         if (this.canMoveBridge()) b.append(btn('■ Brücke bewegen', () => {
           this.bridgeMode = true;
@@ -235,9 +268,9 @@ export class GameView {
         break;
       }
       case 'aim': {
-        kids.push(msg('Zielen: Scrollen (oder auf dem Streifen ziehen) dreht den Zeiger. Dann schnell über das rote Feld wischen!'));
+        kids.push(msg('Zielen: Scrollen (oder auf dem Streifen ziehen) dreht den Zeiger. Dann auf FEUER drücken!'));
         kids.push(this.aimDial());
-        kids.push(this.swipePad());
+        kids.push(this.fireButton());
         break;
       }
     }
@@ -276,42 +309,11 @@ export class GameView {
   }
 
   // -------------------------------------------------------------------------
-  // Wischen zum Schießen
+  // Zielen und Schießen
   // -------------------------------------------------------------------------
-  private swipePad() {
-    const pad = h('div', { class: 'swipepad' }, 'Hier schnell wischen ➜');
-    let samples: { t: number; x: number; y: number }[] = [];
-    let active = false;
-    pad.addEventListener('pointerdown', (e) => {
-      active = true;
-      samples = [{ t: e.timeStamp, x: e.clientX, y: e.clientY }];
-      pad.setPointerCapture(e.pointerId);
-      e.preventDefault();
-    });
-    pad.addEventListener('pointermove', (e) => {
-      if (!active) return;
-      const evs = (e as any).getCoalescedEvents?.() as PointerEvent[] | undefined;
-      for (const ce of evs && evs.length ? evs : [e]) samples.push({ t: ce.timeStamp, x: ce.clientX, y: ce.clientY });
-    });
-    const finish = (e: PointerEvent) => {
-      if (!active) return;
-      active = false;
-      samples.push({ t: e.timeStamp, x: e.clientX, y: e.clientY });
-      const first = samples[0], last = samples[samples.length - 1];
-      const total = Math.hypot(last.x - first.x, last.y - first.y);
-      if (total < 25) { this.toast('Schneller und weiter wischen!'); return; }
-      // Geschwindigkeit der letzten ~80 ms vor dem Loslassen
-      const recent = samples.filter((p) => last.t - p.t <= 80);
-      const a = recent[0];
-      let dist = 0;
-      for (let i = 1; i < recent.length; i++) dist += Math.hypot(recent[i].x - recent[i - 1].x, recent[i].y - recent[i - 1].y);
-      const dt = Math.max(8, last.t - a.t);
-      const speed = dist / dt;
-      this.fire(speed);
-    };
-    pad.addEventListener('pointerup', finish);
-    pad.addEventListener('pointercancel', () => { active = false; });
-    return pad;
+  /** Feuerknopf: erst zielen, dann bewusst drücken */
+  private fireButton() {
+    return h('button', { class: 'firebtn', onClick: () => this.fire() }, h('span', { class: 'boom' }, '✹'), ' FEUER! ', h('span', { class: 'boom' }, '✹'));
   }
 
   /** Drehstreifen: mit dem Finger (oder der Maus) nach links/rechts ziehen dreht den Zeiger. */
@@ -337,12 +339,11 @@ export class GameView {
     this.draw();
   }
 
-  private fire(speed: number) {
+  private fire() {
     if (this.aim === null) return;
     const v = this.vehicle(this.state.turn.vehicleId);
     if (!v) return;
-    // Der Schuss fliegt immer bis zum Rand des Reichweitenkreises, das Wischen löst ihn aus
-    void speed;
+    // Der Schuss fliegt immer bis zum Rand des Reichweitenkreises
     const range = shotRange(v.type, this.state.map.width);
     // Wie mit dem Stift: ein kleines bisschen Zittern
     const angle = this.aim + (Math.random() - 0.5) * 0.03;
@@ -445,6 +446,7 @@ export class GameView {
     this.r.zoom = this.r.fitZoom(size);
     this.r.cx = size / 2; this.r.cy = size / 2 + 50 / this.r.zoom;
     this.r.clampCamera(size);
+    this.leaveRoomForLog(size);
     this.draw();
   }
 
@@ -458,6 +460,7 @@ export class GameView {
     this.r.cx = b.x + b.w / 2;
     this.r.cy = b.y + b.h / 2 + (b.y === 0 ? 4 : 0);
     this.r.clampCamera(st.map.width);
+    this.leaveRoomForLog(st.map.width);
   }
 
   /** Karte verschieben, falls der Punkt gerade nicht zu sehen ist. */
@@ -565,6 +568,11 @@ export class GameView {
       ov.selected = t.vehicleId;
     } else if (ph === 'wait' && t.vehicleId) {
       ov.selected = t.vehicleId;
+    }
+    // Schon beim Anwählen dezent zeigen, wie weit das Fahrzeug schießen kann
+    if (!ov.shotRange) {
+      const sel = ph === 'move' ? mover : (ph === 'idle' || ph === 'choose') && this.pending ? this.vehicle(this.pending) : null;
+      if (sel && isCombat(sel) && sel.owner === me) ov.shotRange = { center: sel, r: shotRange(sel.type, st.map.width), faint: true };
     }
     if (mover) {
       ov.range = { center: mover, steps: budget, base: inOwnBase(st, mover) ? st.map.bases[mover.owner] : undefined };

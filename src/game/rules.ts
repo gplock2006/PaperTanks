@@ -14,8 +14,8 @@ export const STEPS: Record<'tank' | 'car', Record<TurnMode, number>> = {
   tank: { drive: 7, attack: 5 },
   car: { drive: 9, attack: 7 },
 };
-export const BRIDGE_STEPS = 3.5;
-export const BRIDGE_PENALTY = 1; // Brücke bewegt -> Fahrzeug hat 1 Kästchen weniger
+export const BRIDGE_STEPS = 5;
+export const BRIDGE_PENALTY = 2.5; // Brücke bewegt -> Fahrzeug hat 2,5 Kästchen weniger
 
 // Lebenspunkte: Panzer 2 Panzertreffer / 4 Autotreffer, Auto 2 Panzertreffer / 3 Autotreffer
 export const MAX_HP: Record<'tank' | 'car', number> = { tank: 4, car: 3 };
@@ -67,21 +67,24 @@ export function generateMap(seed: number): GameMap {
   const W = MAP_SIZE, H = MAP_SIZE;
   const riverTop = H / 2 - 1, riverBottom = H / 2 + 1;
   const r = rng(seed);
-  // Berge im oberen linken Viertel erzeugen und gespiegelt in alle Viertel setzen -> faire Karte
-  const quarter: { x: number; y: number; r: number }[] = [];
+  // Berge in der oberen Hälfte frei verteilen, die untere Hälfte ist um die Kartenmitte gedreht
+  // -> jede Karte sieht anders aus, links und rechts sind nicht spiegelgleich, oben und unten bleibt es fair
+  const big = { x: W / 2 - 4 + r() * 8, y: 9 + r() * 6, r: 3.5 + r() * 1.5 };
+  const half: { x: number; y: number; r: number }[] = [big];
   let tries = 0;
-  while (quarter.length < 3 && tries++ < 500) {
-    const m = { x: 3 + r() * 19, y: 4 + r() * 16, r: 1.5 + r() * 1.5 };
-    if (m.x < BASE_SIZE + 3 + m.r && m.y < BASE_SIZE + 3 + m.r) continue; // nicht vor die Kaserne
+  while (half.length < 7 && tries++ < 2000) {
+    const m = { x: 3 + r() * (W - 6), y: 4 + r() * 16, r: 1.2 + r() * 1.8 };
+    const nearLeftBase = m.x < BASE_SIZE + 3 + m.r && m.y < BASE_SIZE + 3 + m.r;
+    const nearRightBase = m.x > W - BASE_SIZE - 3 - m.r && m.y < BASE_SIZE + 3 + m.r;
+    if (nearLeftBase || nearRightBase) continue; // nicht vor die Kasernen
     if (m.y + m.r > riverTop - 1.5) continue; // Platz am Ufer lassen
-    if (m.x + m.r > W / 2 - 1) continue; // Mitte frei lassen
-    if (quarter.some((o) => Math.hypot(o.x - m.x, o.y - m.y) < o.r + m.r + 3)) continue;
-    quarter.push(m);
+    if (half.some((o) => Math.hypot(o.x - m.x, o.y - m.y) < o.r + m.r + 3)) continue;
+    half.push(m);
   }
   const mountains: Mountain[] = [];
   let s = 1;
-  for (const m of quarter) {
-    for (const [mx, my] of [[m.x, m.y], [W - m.x, m.y], [m.x, H - m.y], [W - m.x, H - m.y]]) {
+  for (const m of half) {
+    for (const [mx, my] of [[m.x, m.y], [W - m.x, H - m.y]]) {
       mountains.push({ x: round2(mx), y: round2(my), r: round2(m.r), seed: seed + s++ });
     }
   }

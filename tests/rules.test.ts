@@ -14,15 +14,15 @@ describe('Regeln', () => {
     expect(checkMove(s, t, { x: t.x + 4, y: t.y + 4 }, 5)).not.toBeNull(); // 5,66 – außerhalb des Kreises
     expect(checkMove(s, t, { x: t.x, y: t.y + 5.5 }, 5)).not.toBeNull();
   });
-  it('Brücke kostet dem Fahrzeug ein Kästchen', () => {
+  it('Brücke kostet dem Fahrzeug 2,5 Kästchen', () => {
     let s = two();
     let r = applyAction(s, 0, { type: 'moveBridge', to: { x: 4, y: 9 } });
     expect(r.ok).toBe(true); s = (r as any).state;
     r = applyAction(s, 0, { type: 'select', vehicleId: '0-tank-0', mode: 'drive' }); s = (r as any).state;
     const t = s.vehicles.find((v) => v.id === '0-tank-0')!;
-    // Panzer steht in der Kaserne (Mauer bei y=8): 7 - 1 = 6 Kästchen ab der Mauer
-    expect(applyAction(s, 0, { type: 'move', to: { x: t.x, y: 14.5 } }).ok).toBe(false);
-    expect(applyAction(s, 0, { type: 'move', to: { x: t.x, y: 14 } }).ok).toBe(true);
+    // Panzer steht in der Kaserne (Mauer bei y=8): 7 - 2,5 = 4,5 Kästchen ab der Mauer
+    expect(applyAction(s, 0, { type: 'move', to: { x: t.x, y: 13 } }).ok).toBe(false);
+    expect(applyAction(s, 0, { type: 'move', to: { x: t.x, y: 12.5 } }).ok).toBe(true);
   });
   it('In der Kaserne wird nicht gefahren, gezählt wird ab der Mauer', () => {
     const s = two();

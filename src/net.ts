@@ -48,7 +48,7 @@ const PEER_OPTS: any = import.meta.env.VITE_PEER_HOST
   ? { host: import.meta.env.VITE_PEER_HOST, port: Number(import.meta.env.VITE_PEER_PORT || 9000), path: import.meta.env.VITE_PEER_PATH || '/', secure: false }
   : {};
 
-const BOT_NAMES = ['Bot Bruno', 'Bot Berta', 'Bot Kurt'];
+const BOT_NAMES = ['Bot Alpha', 'Bot Bravo', 'Bot Charlie'];
 
 // ---------------------------------------------------------------------------
 // Gastgeber (auch für Einzelspieler ohne Netzwerk)
