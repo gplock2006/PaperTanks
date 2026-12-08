@@ -67,28 +67,27 @@ export function generateMap(seed: number): GameMap {
   const W = MAP_SIZE, H = MAP_SIZE;
   const riverTop = H / 2 - 1, riverBottom = H / 2 + 1;
   const r = rng(seed);
-  // Berge im oberen linken Viertel erzeugen und gespiegelt in alle Viertel setzen -> faire Karte
-  // Ein großer Berg auf der Mittellinie jeder Hälfte (oben/unten gespiegelt), damit es verschieden große Berge gibt
-  const big = { x: W / 2, y: 9 + r() * 6, r: 3.5 + r() * 1.5 };
-  const quarter: { x: number; y: number; r: number }[] = [];
+  // Berge in der oberen Hälfte frei verteilen, die untere Hälfte ist um die Kartenmitte gedreht
+  // -> jede Karte sieht anders aus, links und rechts sind nicht spiegelgleich, oben und unten bleibt es fair
+  const big = { x: W / 2 - 4 + r() * 8, y: 9 + r() * 6, r: 3.5 + r() * 1.5 };
+  const half: { x: number; y: number; r: number }[] = [big];
   let tries = 0;
-  while (quarter.length < 3 && tries++ < 500) {
-    const m = { x: 3 + r() * 19, y: 4 + r() * 16, r: 1.2 + r() * 1.8 };
-    if (m.x < BASE_SIZE + 3 + m.r && m.y < BASE_SIZE + 3 + m.r) continue; // nicht vor die Kaserne
+  while (half.length < 7 && tries++ < 2000) {
+    const m = { x: 3 + r() * (W - 6), y: 4 + r() * 16, r: 1.2 + r() * 1.8 };
+    const nearLeftBase = m.x < BASE_SIZE + 3 + m.r && m.y < BASE_SIZE + 3 + m.r;
+    const nearRightBase = m.x > W - BASE_SIZE - 3 - m.r && m.y < BASE_SIZE + 3 + m.r;
+    if (nearLeftBase || nearRightBase) continue; // nicht vor die Kasernen
     if (m.y + m.r > riverTop - 1.5) continue; // Platz am Ufer lassen
-    if (m.x + m.r > W / 2 - 1) continue; // Mitte frei lassen
-    if (Math.hypot(big.x - m.x, big.y - m.y) < big.r + m.r + 3) continue;
-    if (quarter.some((o) => Math.hypot(o.x - m.x, o.y - m.y) < o.r + m.r + 3)) continue;
-    quarter.push(m);
+    if (half.some((o) => Math.hypot(o.x - m.x, o.y - m.y) < o.r + m.r + 3)) continue;
+    half.push(m);
   }
   const mountains: Mountain[] = [];
   let s = 1;
-  for (const m of quarter) {
-    for (const [mx, my] of [[m.x, m.y], [W - m.x, m.y], [m.x, H - m.y], [W - m.x, H - m.y]]) {
+  for (const m of half) {
+    for (const [mx, my] of [[m.x, m.y], [W - m.x, H - m.y]]) {
       mountains.push({ x: round2(mx), y: round2(my), r: round2(m.r), seed: seed + s++ });
     }
   }
-  for (const my of [big.y, H - big.y]) mountains.push({ x: big.x, y: round2(my), r: round2(big.r), seed: seed + s++ });
   return { width: W, height: H, riverTop, riverBottom, mountains, bases: [0, 1, 2, 3].map((i) => baseRect(i)), seed };
 }
 
