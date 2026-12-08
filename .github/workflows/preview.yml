@@ -1,0 +1,38 @@
+# Jede Änderung (Pull Request) bekommt eine eigene Testseite:
+# https://<besitzer>.github.io/<repo>/pr-preview/pr-<nummer>/
+# Die echte Seite bleibt unverändert, bis der Pull Request gemergt wird.
+# Wird der Pull Request geschlossen, wird die Testseite wieder gelöscht.
+name: Testseite
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: gh-pages
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        if: github.event.action != 'closed'
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm test && npm run build
+        if: github.event.action != 'closed'
+        env:
+          VITE_PUBLIC_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/pr-preview/pr-${{ github.event.number }}/
+      - uses: rossjrw/pr-preview-action@v1
+        with:
+          source-dir: ./dist/
+          preview-branch: gh-pages
+          umbrella-dir: pr-preview
+          action: auto
