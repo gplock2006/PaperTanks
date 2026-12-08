@@ -78,7 +78,7 @@ function rules() {
       h('p', {}, 'Zerstöre alle Panzer und Autos der Gegner. Brücken können nicht kaputt gehen.'),
       h('h3', {}, 'Ein Zug'),
       h('p', {}, 'Wer anfängt, wird ausgewürfelt. Danach geht es im Uhrzeigersinn weiter.'),
-      h('p', {}, 'Pro Zug bewegst du genau ein Fahrzeug. Du darfst auch diagonal und auf halbe Kästchen fahren. Wer die Kaserne verlassen hat, kann nicht mehr zurück.'),
+      h('p', {}, 'Pro Zug bewegst du genau ein Fahrzeug. Du fährst in einem Kreis um dein Fahrzeug, also in jede Richtung gleich weit, auch auf halbe Kästchen. Wer die Kaserne verlassen hat, kann nicht mehr zurück.'),
       h('p', {}, '▲ Panzer: 5 Kästchen fahren, oder 2 Kästchen und dann schießen.'),
       h('p', {}, '▬ Auto: 7 Kästchen fahren, oder 5 Kästchen und dann schießen. Macht halb so viel Schaden wie ein Panzer.'),
       h('p', {}, '■ Brücke: 1,5 Kästchen. Sie wird zu Beginn des Zuges zusätzlich bewegt, dann hat dein Fahrzeug 1 Kästchen weniger. Fährst du sie auf den Fluss, liegt sie fest und alle dürfen darüber fahren.'),

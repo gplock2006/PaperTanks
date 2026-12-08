@@ -9,8 +9,10 @@ describe('Regeln', () => {
   it('Panzer fährt 5 Kästchen, nicht 6', () => {
     const s = two();
     const t = s.vehicles.find((v) => v.id === '0-tank-0')!;
-    expect(checkMove(s, t, { x: t.x + 5, y: t.y + 5 }, 5)).toBeNull();
-    expect(checkMove(s, t, { x: t.x, y: t.y + 6 }, 5)).not.toBeNull();
+    s.map.mountains = []; t.x = 12; t.y = 12; t.leftBase = true;
+    expect(checkMove(s, t, { x: t.x + 3, y: t.y + 4 }, 5)).toBeNull(); // genau 5 Kästchen Luftlinie
+    expect(checkMove(s, t, { x: t.x + 4, y: t.y + 4 }, 5)).not.toBeNull(); // 5,66 – außerhalb des Kreises
+    expect(checkMove(s, t, { x: t.x, y: t.y + 5.5 }, 5)).not.toBeNull();
   });
   it('Brücke kostet dem Fahrzeug ein Kästchen', () => {
     let s = two();

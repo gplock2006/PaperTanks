@@ -145,7 +145,8 @@ function freshTurn(player: number) {
 // ---------------------------------------------------------------------------
 export const isCombat = (v: Vehicle) => v.type !== 'bridge';
 export const isAlive = (v: Vehicle) => v.hp > 0;
-export const chebyshev = (a: Vec, b: Vec) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+/** Bewegungsbereich ist ein Kreis: Luftlinie in Kästchen */
+export const distance = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y);
 export const snapHalf = (n: number) => Math.round(n * 2) / 2;
 export const inRect = (p: Vec, r: Rect) => p.x > r.x && p.x < r.x + r.w && p.y > r.y && p.y < r.y + r.h;
 
@@ -187,7 +188,7 @@ export function checkMove(state: GameState, v: Vehicle, to: Vec, budget: number)
     return 'Nur ganze oder halbe Kästchen.';
   }
   if (to.x === v.x && to.y === v.y) return 'Das Fahrzeug steht schon dort.';
-  if (chebyshev(v, to) > budget + 1e-6) return 'So weit kann es nicht fahren.';
+  if (distance(v, to) > budget + 1e-6) return 'So weit kann es nicht fahren.';
   if (to.x < 0.5 || to.y < 0.5 || to.x > map.width - 0.5 || to.y > map.height - 0.5) return 'Nicht über den Rand.';
   const len = Math.hypot(to.x - v.x, to.y - v.y);
   const steps = Math.max(2, Math.ceil(len / 0.1));

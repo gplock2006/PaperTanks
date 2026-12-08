@@ -18,7 +18,7 @@ mit Panzern ▲, Autos ▬ und einer Brücke ■. Wer zuletzt noch Fahrzeuge hat
 
 - Pro Zug wird genau ein Fahrzeug bewegt. Die Brücke darf zu Beginn des Zuges zusätzlich bewegt
   werden, dann hat das Fahrzeug 1 Kästchen weniger.
-- Diagonal fahren und halbe Kästchen sind erlaubt. Zurück in die Kaserne geht nicht.
+- Der Bewegungsbereich ist ein Kreis (Luftlinie), halbe Kästchen sind erlaubt. Zurück in die Kaserne geht nicht.
 - Liegt die Brücke auf dem Fluss, bleibt sie dort und alle dürfen darüber fahren.
 - Wer anfängt, wird ausgewürfelt, danach geht es im Uhrzeigersinn weiter.
 - Fahrzeuge in der Kaserne können nicht getroffen werden.

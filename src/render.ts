@@ -159,8 +159,8 @@ export class Renderer {
     // Reichweite des gewählten Fahrzeugs
     if (ov.range) {
       const r = ov.range;
-      const dr = this.memo(`range:${r.center.x},${r.center.y},${r.steps}`, () => [gen.rectangle(
-        (r.center.x - r.steps) * P, (r.center.y - r.steps) * P, r.steps * 2 * P, r.steps * 2 * P,
+      const dr = this.memo(`range:${r.center.x},${r.center.y},${r.steps}`, () => [gen.circle(
+        r.center.x * P, r.center.y * P, r.steps * 2 * P,
         { stroke: 'rgba(240,170,0,0.9)', strokeWidth: 1.5, fill: 'rgba(255,215,0,0.35)', fillStyle: 'hachure', hachureGap: 7, roughness: 1.2, seed: 7 },
       )]);
       dr.forEach((x) => this.rc.draw(x));
