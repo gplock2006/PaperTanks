@@ -10,8 +10,10 @@ on:
 permissions:
   contents: write
 
+# Eigene Gruppe: würde sie mit den Testseiten geteilt, könnte GitHub
+# eine wartende Veröffentlichung der echten Seite abbrechen.
 concurrency:
-  group: gh-pages
+  group: web-main
   cancel-in-progress: false
 
 jobs:

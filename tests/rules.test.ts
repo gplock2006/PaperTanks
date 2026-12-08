@@ -20,9 +20,9 @@ describe('Regeln', () => {
     expect(r.ok).toBe(true); s = (r as any).state;
     r = applyAction(s, 0, { type: 'select', vehicleId: '0-tank-0', mode: 'drive' }); s = (r as any).state;
     const t = s.vehicles.find((v) => v.id === '0-tank-0')!;
-    // Panzer steht in der Kaserne (Mauer bei y=8): 4 Kästchen ab der Mauer
-    expect(applyAction(s, 0, { type: 'move', to: { x: t.x, y: 12.5 } }).ok).toBe(false);
-    expect(applyAction(s, 0, { type: 'move', to: { x: t.x, y: 12 } }).ok).toBe(true);
+    // Panzer steht in der Kaserne (Mauer bei y=8): 7 - 1 = 6 Kästchen ab der Mauer
+    expect(applyAction(s, 0, { type: 'move', to: { x: t.x, y: 14.5 } }).ok).toBe(false);
+    expect(applyAction(s, 0, { type: 'move', to: { x: t.x, y: 14 } }).ok).toBe(true);
   });
   it('In der Kaserne wird nicht gefahren, gezählt wird ab der Mauer', () => {
     const s = two();
@@ -64,6 +64,15 @@ describe('Regeln', () => {
       starts.add(s.turn.player);
     }
     expect(starts.size).toBe(2);
+  });
+  it('Brücke fährt 3,5 Kästchen und springt nicht über den Fluss', () => {
+    const s = two();
+    s.map.mountains = [];
+    const b = s.vehicles.find((v) => v.id === '0-bridge-0')!;
+    b.x = 15; b.y = 22; b.leftBase = true;
+    expect(checkMove(s, b, { x: 15, y: 25.5 }, 3.5)).toBeNull(); // landet auf dem Fluss
+    b.y = 23.5;
+    expect(checkMove(s, b, { x: 15, y: 27 }, 3.5)).toMatch(/springen/);
   });
   it('Kein Fahren über den Fluss ohne Brücke', () => {
     const s = two();

@@ -6,15 +6,15 @@ mit Panzern ▲, Autos ▬ und einer Brücke ■. Wer zuletzt noch Fahrzeuge hat
 
 - 2 bis 4 Spieler online (Jeder gegen jeden oder 2 gegen 2) oder allein gegen Bots
 - Lobby beitreten per Code oder Link
-- Läuft im Browser (Handy, Tablet, PC) und als Desktop-App für Windows, macOS und Linux
+- Läuft im Browser auf Handy, Tablet und PC, ohne Installation
 
 ## Regeln (Version 1)
 
 | | Fahren | Fahren + Schießen | Lebenspunkte |
 |---|---|---|---|
-| ▲ Panzer | 5 Kästchen | 3 Kästchen, dann Schuss (Reichweite ⅓ der Karte) | 2 Panzertreffer oder 4 Autotreffer |
-| ▬ Auto | 7 Kästchen | 5 Kästchen, dann Schuss (Reichweite ⅙ der Karte) | 2 Panzertreffer oder 3 Autotreffer |
-| ■ Brücke | 1,5 Kästchen | – | unzerstörbar |
+| ▲ Panzer | 7 Kästchen | 5 Kästchen, dann Schuss (Reichweite ⅓ der Karte) | 2 Panzertreffer oder 4 Autotreffer |
+| ▬ Auto | 9 Kästchen | 7 Kästchen, dann Schuss (Reichweite ⅙ der Karte) | 2 Panzertreffer oder 3 Autotreffer |
+| ■ Brücke | 3,5 Kästchen | – | unzerstörbar |
 
 - Pro Zug wird genau ein Fahrzeug bewegt. Die Brücke darf zu Beginn des Zuges zusätzlich bewegt
   werden, dann hat das Fahrzeug 1 Kästchen weniger.
@@ -40,15 +40,12 @@ Namen kann man wieder einsteigen.
 npm install
 npm run dev        # Spiel im Browser unter http://localhost:5173
 npm test           # Regeln und Bots testen
-npm run desktop    # Desktop-App starten
-npm run dist       # Installationsdatei für das eigene Betriebssystem bauen
 ```
 
 GitHub baut automatisch:
 - **Testseite** für jeden Pull Request → `https://gplock2006.github.io/PaperTanks/pr-preview/pr-<Nummer>/`
   (der Link steht als Kommentar im Pull Request; die echte Seite bleibt bis zum Mergen unverändert)
 - **Web-Version** bei jedem Push auf `main` → GitHub Pages (Branch `gh-pages`)
-- **Desktop-Apps** bei jedem Versions-Tag (z. B. `v0.1.0`) → Release mit `.exe`, `.dmg` und `.AppImage`
 
 ## Aufbau
 
@@ -58,4 +55,3 @@ GitHub baut automatisch:
 - `src/render.ts` – Zeichnung im Buntstift-/Kuli-Stil (rough.js)
 - `src/game-view.ts` – Steuerung im Spiel (Tippen, Zoomen, Zielen, Wischen)
 - `src/main.ts` – Menüs und Lobby
-- `electron/` – Desktop-App
