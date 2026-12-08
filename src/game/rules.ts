@@ -33,6 +33,8 @@ export const SIDE_OF_SLOT = [0, 1, 0, 1];
 export const TYPE_NAME: Record<VehicleType, string> = { tank: 'Panzer', car: 'Auto', bridge: 'Brücke' };
 /** mit Artikel: der Panzer / das Auto / die Brücke */
 export const TYPE_THE: Record<VehicleType, string> = { tank: 'der Panzer', car: 'das Auto', bridge: 'die Brücke' };
+/** Dativ: mit einem Panzer / einem Auto */
+export const TYPE_THE_DAT: Record<VehicleType, string> = { tank: 'einem Panzer', car: 'einem Auto', bridge: 'der Brücke' };
 /** Akkusativ unbestimmt: einen Panzer / ein Auto */
 export const TYPE_A: Record<VehicleType, string> = { tank: 'einen Panzer', car: 'ein Auto', bridge: 'eine Brücke' };
 
@@ -314,6 +316,8 @@ export function applyAction(prev: GameState, slot: number, action: Action): Appl
         b.y = (m.riverTop + m.riverBottom) / 2;
         b.heading = Math.PI / 2;
         state.log.push(`${name} legt die Brücke über den Fluss!`);
+      } else {
+        state.log.push(`${name} schiebt die Brücke weiter (gehört zum selben Zug).`);
       }
       return { ok: true, state };
     }
@@ -333,6 +337,7 @@ export function applyAction(prev: GameState, slot: number, action: Action): Appl
       if (err) return fail(err);
       moveVehicle(state, v, action.to);
       turn.moved = true;
+      state.log.push(`${name} fährt mit ${TYPE_THE_DAT[v.type]}${turn.mode === 'attack' ? ' und zielt …' : '.'}`);
       if (turn.mode === 'drive') nextTurn(state);
       return { ok: true, state };
     }
