@@ -14,7 +14,7 @@ export const STEPS: Record<'tank' | 'car', Record<TurnMode, number>> = {
   tank: { drive: 7, attack: 5 },
   car: { drive: 9, attack: 7 },
 };
-export const BRIDGE_STEPS = 1.5;
+export const BRIDGE_STEPS = 3.5;
 export const BRIDGE_PENALTY = 1; // Brücke bewegt -> Fahrzeug hat 1 Kästchen weniger
 
 // Lebenspunkte: Panzer 2 Panzertreffer / 4 Autotreffer, Auto 2 Panzertreffer / 3 Autotreffer
@@ -229,6 +229,9 @@ export function checkMove(state: GameState, v: Vehicle, to: Vec, budget: number)
       if (Math.hypot(p.x - m.x, p.y - m.y) < m.r + 0.35) return 'Da ist ein Berg im Weg.';
     }
     if (v.type !== 'bridge' && inRiver(map, p) && !onPlacedBridge(state, p)) return 'Über den Fluss geht es nur mit einer Brücke.';
+    if (v.type === 'bridge' && inRiver(map, p) && !(to.y > map.riverTop - 0.5 && to.y < map.riverBottom + 0.5)) {
+      return 'Die Brücke kann nicht über den Fluss springen. Setz sie auf den Fluss.';
+    }
     for (let s = 0; s < map.bases.length; s++) {
       const insideThis = inRect(p, map.bases[s]);
       if (!insideThis) continue;

@@ -14,7 +14,7 @@ mit Panzern ▲, Autos ▬ und einer Brücke ■. Wer zuletzt noch Fahrzeuge hat
 |---|---|---|---|
 | ▲ Panzer | 7 Kästchen | 5 Kästchen, dann Schuss (Reichweite ⅓ der Karte) | 2 Panzertreffer oder 4 Autotreffer |
 | ▬ Auto | 9 Kästchen | 7 Kästchen, dann Schuss (Reichweite ⅙ der Karte) | 2 Panzertreffer oder 3 Autotreffer |
-| ■ Brücke | 1,5 Kästchen | – | unzerstörbar |
+| ■ Brücke | 3,5 Kästchen | – | unzerstörbar |
 
 - Pro Zug wird genau ein Fahrzeug bewegt. Die Brücke darf zu Beginn des Zuges zusätzlich bewegt
   werden, dann hat das Fahrzeug 1 Kästchen weniger.

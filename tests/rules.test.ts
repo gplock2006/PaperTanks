@@ -65,6 +65,15 @@ describe('Regeln', () => {
     }
     expect(starts.size).toBe(2);
   });
+  it('Brücke fährt 3,5 Kästchen und springt nicht über den Fluss', () => {
+    const s = two();
+    s.map.mountains = [];
+    const b = s.vehicles.find((v) => v.id === '0-bridge-0')!;
+    b.x = 15; b.y = 22; b.leftBase = true;
+    expect(checkMove(s, b, { x: 15, y: 25.5 }, 3.5)).toBeNull(); // landet auf dem Fluss
+    b.y = 23.5;
+    expect(checkMove(s, b, { x: 15, y: 27 }, 3.5)).toMatch(/springen/);
+  });
   it('Kein Fahren über den Fluss ohne Brücke', () => {
     const s = two();
     const t = s.vehicles.find((v) => v.id === '0-tank-0')!;
