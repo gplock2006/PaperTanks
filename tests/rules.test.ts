@@ -29,6 +29,27 @@ describe('Regeln', () => {
     const res = traceShot(s, shooter, 0, 10);
     expect(res.hit?.id).toBe(car.id);
   });
+  it('In der Kaserne kann man nicht getroffen werden', () => {
+    const s = two();
+    const shooter = s.vehicles.find((v) => v.id === '1-tank-0')!;
+    shooter.x = 10; shooter.y = 6.5;
+    const target = s.vehicles.find((v) => v.id === '0-tank-2')!; // steht in Kaserne 0
+    const res = traceShot(s, shooter, Math.PI, 20);
+    expect(res.hit).toBeNull();
+    target.x = 9; target.y = 9; // draußen
+    expect(traceShot(s, shooter, Math.atan2(9 - 6.5, 9 - 10), 20).hit?.id).toBe(target.id);
+  });
+  it('Startspieler wird ausgewürfelt', () => {
+    const starts = new Set<number>();
+    for (let seed = 1; seed < 40; seed++) {
+      const s = createGame([{ slot: 0, name: 'A', kind: 'human' }, { slot: 1, name: 'B', kind: 'bot' }], 'ffa', seed);
+      const last = s.startRolls.map((r) => r.rolls[r.rolls.length - 1]);
+      const winner = s.startRolls.find((r) => r.slot === s.turn.player)!;
+      expect(winner.rolls[winner.rolls.length - 1]).toBe(Math.max(...last));
+      starts.add(s.turn.player);
+    }
+    expect(starts.size).toBe(2);
+  });
   it('Kein Fahren über den Fluss ohne Brücke', () => {
     const s = two();
     const t = s.vehicles.find((v) => v.id === '0-tank-0')!;

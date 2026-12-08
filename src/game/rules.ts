@@ -116,11 +116,23 @@ export function createGame(players: NewPlayer[], mode: GameMode, seed: number): 
     for (let i = 0; i < CARS_PER_PLAYER; i++) add('car', i, place(1.5 + i * 2.5, 4));
     add('bridge', 0, place(4, 1.5));
   }
-  const order = TURN_ORDER.filter((s) => infos.some((p) => p.slot === s));
+  // Würfeln, wer anfängt: höchste Zahl beginnt, bei Gleichstand würfeln die Besten nochmal
+  const r = rng(seed ^ 0x5bd1e995);
+  const startRolls = infos.map((p) => ({ slot: p.slot, rolls: [] as number[] }));
+  let contenders = startRolls;
+  while (true) {
+    for (const c of contenders) c.rolls.push(1 + Math.floor(r() * 6));
+    const best = Math.max(...contenders.map((c) => c.rolls[c.rolls.length - 1]));
+    const top = contenders.filter((c) => c.rolls[c.rolls.length - 1] === best);
+    if (top.length === 1) { contenders = top; break; }
+    contenders = top;
+  }
+  const first = contenders[0].slot;
+  const firstName = infos.find((p) => p.slot === first)!.name;
   return {
     map, mode: useTeams ? 'teams' : 'ffa', players: infos, vehicles,
-    turn: freshTurn(order[0]), turnNumber: 1, shots: [], moves: [],
-    log: ['Das Spiel beginnt!'], winner: null,
+    turn: freshTurn(first), turnNumber: 1, shots: [], moves: [],
+    log: [`${firstName} hat die höchste Zahl gewürfelt und fängt an!`], winner: null, startRolls,
   };
 }
 
@@ -230,6 +242,7 @@ export function traceShot(state: GameState, shooter: Vehicle, angle: number, ran
   let hit: Vehicle | null = null;
   for (const v of state.vehicles) {
     if (!isAlive(v) || !isCombat(v) || !isEnemy(state, shooter.owner, v.owner)) continue;
+    if (inRect(v, map.bases[v.owner])) continue; // in der Kaserne ist man sicher
     const t = rayCircle(o, dx, dy, v, HIT_RADIUS[v.type]);
     if (t !== null && t <= tEnd) { tEnd = t; hit = v; blockedBy = null; }
   }

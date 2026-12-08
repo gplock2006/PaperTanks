@@ -186,3 +186,22 @@ button.link { border: none; box-shadow: none; background: none; text-decoration:
 }
 .overlay .card { text-align: center; }
 .winner { font-size: 44px; margin: 6px 0 14px; }
+
+/* ---------- Würfel ---------- */
+.dicerow { display: flex; align-items: center; gap: 10px; font-size: 24px; margin: 8px 0; }
+.dicerow .name { flex: 1; text-align: left; }
+.dicerow.first .name { text-decoration: underline wavy; }
+.die {
+  width: 44px; height: 44px; padding: 5px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
+  border: 2.5px solid; border-radius: 9px;
+  background: #fffdf5;
+  animation: roll 0.6s ease-out both;
+}
+.die span { border-radius: 50%; visibility: hidden; margin: 1px; }
+.die span.pip { visibility: visible; }
+@keyframes roll {
+  0% { transform: rotate(-200deg) scale(0.2); opacity: 0; }
+  70% { transform: rotate(15deg) scale(1.1); opacity: 1; }
+  100% { transform: rotate(0) scale(1); }
+}

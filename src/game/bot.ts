@@ -76,7 +76,7 @@ function budgetOf(state: GameState, v: Vehicle, mode: TurnMode) {
 
 function findAttack(state: GameState, slot: number): AttackPlan | null {
   const mine = state.vehicles.filter((v) => v.owner === slot && isAlive(v) && isCombat(v));
-  const enemies = state.vehicles.filter((v) => isAlive(v) && isCombat(v) && isEnemy(state, slot, v.owner));
+  const enemies = state.vehicles.filter((v) => isAlive(v) && isCombat(v) && isEnemy(state, slot, v.owner) && !inRect(v, state.map.bases[v.owner]));
   let best: AttackPlan | null = null;
   for (const v of mine) {
     const budget = budgetOf(state, v, 'attack');

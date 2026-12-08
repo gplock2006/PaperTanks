@@ -221,7 +221,9 @@ export class HostSession implements Session {
     if (!s || s.winner || this.botBusy || this.botTimer !== null) return;
     const p = s.players.find((x) => x.slot === s.turn.player);
     if (!p || p.kind !== 'bot') return;
-    this.botTimer = window.setTimeout(() => this.runBot(), 900);
+    // beim ersten Zug kurz warten, damit alle das Würfeln sehen
+    const first = s.turnNumber === 1 && s.moves.length === 0 && s.shots.length === 0;
+    this.botTimer = window.setTimeout(() => this.runBot(), first ? 3500 : 900);
   }
 
   private runBot() {

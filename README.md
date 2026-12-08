@@ -20,6 +20,8 @@ mit Panzern ▲, Autos ▬ und einer Brücke ■. Wer zuletzt noch Fahrzeuge hat
   werden, dann hat das Fahrzeug 1 Kästchen weniger.
 - Diagonal fahren und halbe Kästchen sind erlaubt. Zurück in die Kaserne geht nicht.
 - Liegt die Brücke auf dem Fluss, bleibt sie dort und alle dürfen darüber fahren.
+- Wer anfängt, wird ausgewürfelt, danach geht es im Uhrzeigersinn weiter.
+- Fahrzeuge in der Kaserne können nicht getroffen werden.
 - Berge halten Schüsse auf. Eigene Fahrzeuge (und die des Teampartners) kann man nicht treffen.
 - Schießen: Zeiger auf der Karte ausrichten, dann schnell über das rote Feld wischen.
   Je schneller gewischt wird, desto weiter fliegt der Schuss.

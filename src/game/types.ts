@@ -70,6 +70,7 @@ export interface GameState {
   moves: MoveMark[];
   log: string[];
   winner: number[] | null; // Slots der Gewinner
+  startRolls: { slot: number; rolls: number[] }[]; // Würfelwürfe um den Start (mehrere bei Gleichstand)
 }
 
 export type Action =

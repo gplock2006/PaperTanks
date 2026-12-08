@@ -84,7 +84,11 @@ export class GameView {
   update() {
     const st = this.s.state;
     if (!st) return;
-    if (!this.camInit) { this.initCamera(); this.camInit = true; }
+    if (!this.camInit) {
+      this.initCamera();
+      this.camInit = true;
+      if (st.turnNumber === 1 && st.moves.length === 0 && st.startRolls?.length) this.showDice(st);
+    }
     const now = performance.now();
     if (this.prev) {
       for (const v of st.vehicles) {
@@ -573,6 +577,33 @@ export class GameView {
       h('button', { class: 'wide', onClick: this.onLeave }, 'Zum Hauptmenü'),
     ));
     this.root.append(this.overlayEl);
+  }
+
+  /** Zeigt, wer was gewürfelt hat. */
+  private showDice(st: GameState) {
+    const pips: Record<number, number[]> = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+    const die = (n: number, color: string, delay: number) => {
+      const d = h('div', { class: 'die', style: `border-color:${color};animation-delay:${delay}ms` });
+      for (let i = 0; i < 9; i++) d.append(h('span', { class: pips[n].includes(i) ? 'pip' : '', style: `background:${color}` }));
+      return d;
+    };
+    const first = st.turn.player;
+    const rows = st.startRolls.map((r, i) => {
+      const p = playerOf(st, r.slot)!;
+      const color = PEN_COLORS[r.slot];
+      return h('div', { class: 'dicerow' + (r.slot === first ? ' first' : ''), style: `color:${color}` },
+        h('span', { class: 'name' }, p.name),
+        ...r.rolls.map((n, k) => die(n, color, (k * st.startRolls.length + i) * 250)));
+    });
+    const ov = h('div', { class: 'overlay' }, h('div', { class: 'card' },
+      h('h2', {}, 'Wer fängt an?'),
+      ...rows,
+      st.startRolls.some((r) => r.rolls.length > 1) ? h('p', { class: 'hint' }, 'Bei Gleichstand wurde nochmal gewürfelt.') : null,
+      h('p', { style: `font-size:24px;color:${PEN_COLORS[first]}` }, `${playerOf(st, first)!.name} fängt an!`),
+      h('button', { class: 'wide primary', onClick: () => ov.remove() }, 'Los geht\'s!'),
+    ));
+    this.root.append(ov);
+    if (playerOf(st, first)?.kind === 'bot' || first !== this.s.mySlot) window.setTimeout(() => ov.remove(), 6000);
   }
 
   private confirmLeave() {
