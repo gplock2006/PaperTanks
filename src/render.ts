@@ -27,6 +27,7 @@ export interface Overlay {
   range?: { center: Vec; steps: number; base?: { x: number; y: number; w: number; h: number } } | null;
   preview?: { from: Vec; to: Vec; ok: boolean; shape: Vehicle } | null;
   aim?: { from: Vec; angle: number } | null;
+  shotRange?: { center: Vec; r: number } | null; // blasser Kreis: so weit kann geschossen werden
   anim?: Map<string, Vec>; // animierte Positionen
   shotProgress?: Map<number, number>; // Index im shots-Array -> 0..1
   highlight?: string[]; // Fahrzeuge, die man antippen kann
@@ -177,11 +178,21 @@ export class Renderer {
       dr.forEach((x) => this.rc.draw(x));
     }
 
-    // Schüsse: Kugelschreiber-Striche
+    // Schussreichweite (blass)
+    if (ov.shotRange) {
+      const sr = ov.shotRange;
+      const dr = this.memo(`srange:${sr.center.x},${sr.center.y},${sr.r}`, () => [gen.circle(sr.center.x * P, sr.center.y * P, sr.r * 2 * P,
+        { stroke: 'rgba(214,40,40,0.35)', strokeWidth: 1.4, strokeLineDash: [6, 6], fill: 'rgba(214,40,40,0.06)', fillStyle: 'solid', roughness: 1, seed: 9 })]);
+      dr.forEach((x) => this.rc.draw(x));
+    }
+
+    // Schüsse: Kugelschreiber-Striche, verblassen nach wenigen Zügen
     state.shots.forEach((sh, i) => {
       const age = state.turnNumber - sh.turn;
       const prog = ov.shotProgress?.get(i) ?? 1;
-      ctx.globalAlpha = age <= 1 ? 0.95 : Math.max(0.18, 0.7 - age * 0.05);
+      const alpha = age <= 1 ? 0.95 : 0.5 - (age - 2) * 0.13;
+      if (alpha < 0.04) return;
+      ctx.globalAlpha = alpha;
       const to = { x: sh.from.x + (sh.to.x - sh.from.x) * prog, y: sh.from.y + (sh.to.y - sh.from.y) * prog };
       const key = `shot:${i}:${sh.turn}:${sh.from.x},${sh.from.y}:${prog === 1 ? 'f' : prog.toFixed(2)}`;
       const dr = this.memo(key, () => {

@@ -12,8 +12,8 @@ mit Panzern ▲, Autos ▬ und einer Brücke ■. Wer zuletzt noch Fahrzeuge hat
 
 | | Fahren | Fahren + Schießen | Lebenspunkte |
 |---|---|---|---|
-| ▲ Panzer | 5 Kästchen | 2 Kästchen, dann Schuss | 2 Panzertreffer oder 4 Autotreffer |
-| ▬ Auto | 7 Kästchen | 5 Kästchen, dann Schuss | 1 Panzertreffer oder 2 Autotreffer |
+| ▲ Panzer | 5 Kästchen | 3 Kästchen, dann Schuss (Reichweite ⅓ der Karte) | 2 Panzertreffer oder 4 Autotreffer |
+| ▬ Auto | 7 Kästchen | 5 Kästchen, dann Schuss (Reichweite ⅙ der Karte) | 2 Panzertreffer oder 3 Autotreffer |
 | ■ Brücke | 1,5 Kästchen | – | unzerstörbar |
 
 - Pro Zug wird genau ein Fahrzeug bewegt. Die Brücke darf zu Beginn des Zuges zusätzlich bewegt
@@ -24,8 +24,8 @@ mit Panzern ▲, Autos ▬ und einer Brücke ■. Wer zuletzt noch Fahrzeuge hat
 - In der Kaserne wird nicht gefahren: der erste Zug eines Fahrzeugs zählt ab der Kasernenmauer.
 - Fahrzeuge in der Kaserne können nicht getroffen werden und auch nicht schießen.
 - Berge halten Schüsse auf. Eigene Fahrzeuge (und die des Teampartners) kann man nicht treffen.
-- Schießen: Zeiger auf der Karte ausrichten, dann schnell über das rote Feld wischen.
-  Je schneller gewischt wird, desto weiter fliegt der Schuss.
+- Schießen: Zeiger per Scrollen (oder Drehstreifen am Handy) ausrichten, dann über das rote Feld wischen, um abzufeuern.
+  Der Schuss fliegt immer bis zum Rand der festen Reichweite (blasser Kreis), außer er trifft vorher etwas.
 
 ## Wie das Online-Spiel funktioniert
 

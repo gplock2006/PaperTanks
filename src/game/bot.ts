@@ -1,10 +1,9 @@
 import type { Action, GameState, TurnMode, Vec, Vehicle } from './types';
 import {
   BRIDGE_STEPS, DAMAGE, STEPS, applyAction, bridgeOf, checkMove, inRect, inRiver, isAlive, isCombat, isEnemy,
-  inOwnBase, onPlacedBridge, traceShot,
+  inOwnBase, onPlacedBridge, shotRange, traceShot,
 } from './rules';
 
-const BOT_MAX_RANGE = 28;
 
 /** Plant den kompletten Zug eines Bots und gibt die Aktionen der Reihe nach zurück. */
 export function planBotTurn(state: GameState, rand: () => number = Math.random): Action[] {
@@ -40,10 +39,8 @@ export function planBotTurn(state: GameState, rand: () => number = Math.random):
     else apply({ type: 'skipMove' });
     const shooter = s.vehicles.find((v) => v.id === attack!.vehicle.id)!;
     const ideal = Math.atan2(attack.target.y - shooter.y, attack.target.x - shooter.x);
-    const d = Math.hypot(attack.target.y - shooter.y, attack.target.x - shooter.x);
-    const angle = ideal + (rand() + rand() - 1) * 0.045;
-    const range = d + (rand() * 5.5 - 1.5);
-    apply({ type: 'shoot', angle, range });
+        const angle = ideal + (rand() + rand() - 1) * 0.045;
+    apply({ type: 'shoot', angle, range: shotRange(shooter.type, s.map.width) });
     return actions;
   }
 
@@ -94,7 +91,7 @@ function findAttack(state: GameState, slot: number): AttackPlan | null {
       const moved = { ...v, x: from.x, y: from.y };
       for (const e of enemies) {
         const d = Math.hypot(e.x - from.x, e.y - from.y);
-        if (d > BOT_MAX_RANGE) continue;
+        if (d > shotRange(v.type, state.map.width) - 0.3) continue;
         const res = traceShot(state, moved, Math.atan2(e.y - from.y, e.x - from.x), d + 1);
         if (res.hit?.id !== e.id) continue;
         const dmg = DAMAGE[v.type as 'tank' | 'car'];
@@ -157,7 +154,17 @@ function fieldAt(state: GameState, f: Float32Array, p: Vec) {
 function findDrive(state: GameState, slot: number): { vehicle: Vehicle; dest: Vec } | null {
   const enemies = state.vehicles.filter((v) => isAlive(v) && isCombat(v) && isEnemy(state, slot, v.owner));
   if (enemies.length === 0) return null;
-  const near = distanceField(state, slot, (p) => enemies.some((e) => Math.hypot(e.x - p.x, e.y - p.y) < 16));
+  // Ziel: in Schussweite eines Gegners kommen (Panzer und Auto haben verschiedene Reichweiten)
+  const nearFor = new Map<string, Float32Array>();
+  const nearField = (type: 'tank' | 'car') => {
+    let f = nearFor.get(type);
+    if (!f) {
+      const reach = shotRange(type, state.map.width) - 1;
+      f = distanceField(state, slot, (p) => enemies.some((e) => Math.hypot(e.x - p.x, e.y - p.y) < reach));
+      nearFor.set(type, f);
+    }
+    return f;
+  };
   // Ausweichziel, wenn der Fluss im Weg ist: das eigene Ufer gegenüber den Gegnern
   const ex = enemies.reduce((a, e) => a + e.x, 0) / enemies.length;
   const m = state.map;
@@ -167,6 +174,7 @@ function findDrive(state: GameState, slot: number): { vehicle: Vehicle; dest: Ve
   const mine = state.vehicles.filter((v) => v.owner === slot && isAlive(v) && isCombat(v));
   let best: { vehicle: Vehicle; dest: Vec; gain: number } | null = null;
   for (const v of mine) {
+    const near = nearField(v.type as 'tank' | 'car');
     const field = Number.isFinite(fieldAt(state, near, v)) ? near : bank;
     const cur = fieldAt(state, field, v);
     if (!Number.isFinite(cur) || cur === 0) continue;
