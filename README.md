@@ -45,7 +45,9 @@ npm run dist       # Installationsdatei für das eigene Betriebssystem bauen
 ```
 
 GitHub baut automatisch:
-- **Web-Version** bei jedem Push auf `main` → GitHub Pages
+- **Testseite** für jeden Pull Request → `https://gplock2006.github.io/PaperTanks/pr-preview/pr-<Nummer>/`
+  (der Link steht als Kommentar im Pull Request; die echte Seite bleibt bis zum Mergen unverändert)
+- **Web-Version** bei jedem Push auf `main` → GitHub Pages (Branch `gh-pages`)
 - **Desktop-Apps** bei jedem Versions-Tag (z. B. `v0.1.0`) → Release mit `.exe`, `.dmg` und `.AppImage`
 
 ## Aufbau
