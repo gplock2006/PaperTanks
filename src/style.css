@@ -213,3 +213,6 @@ button.link { border: none; box-shadow: none; background: none; text-decoration:
   font-size: 20px; touch-action: none; cursor: ew-resize;
   background: repeating-linear-gradient(90deg, rgba(31, 42, 68, 0.12) 0 2px, transparent 2px 14px);
 }
+
+.legal { text-align: center; margin: 14px 0 0; font-size: 15px; }
+.legal a { color: var(--ink); opacity: 0.6; }

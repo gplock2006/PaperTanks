@@ -62,6 +62,7 @@ function menu(error = '') {
         h('div', { class: 'row' }, code, h('button', { style: 'flex:0 0 auto', onClick: () => { const n = needName(); if (n) join(n, code.value, err); } }, 'Beitreten')),
         h('button', { class: 'wide link', onClick: rules }, 'Spielregeln')),
     err,
+    h('p', { class: 'legal' }, h('a', { href: './datenschutz.html' }, 'Datenschutz')),
   );
   if (!name.value) name.focus();
 }
