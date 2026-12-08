@@ -24,7 +24,7 @@ function hash(s: string) {
 
 export interface Overlay {
   selected?: string | null;
-  range?: { center: Vec; steps: number } | null;
+  range?: { center: Vec; steps: number; base?: { x: number; y: number; w: number; h: number } } | null;
   preview?: { from: Vec; to: Vec; ok: boolean; shape: Vehicle } | null;
   aim?: { from: Vec; angle: number } | null;
   anim?: Map<string, Vec>; // animierte Positionen
@@ -159,10 +159,21 @@ export class Renderer {
     // Reichweite des gewählten Fahrzeugs
     if (ov.range) {
       const r = ov.range;
-      const dr = this.memo(`range:${r.center.x},${r.center.y},${r.steps}`, () => [gen.circle(
-        r.center.x * P, r.center.y * P, r.steps * 2 * P,
-        { stroke: 'rgba(240,170,0,0.9)', strokeWidth: 1.5, fill: 'rgba(255,215,0,0.35)', fillStyle: 'hachure', hachureGap: 7, roughness: 1.2, seed: 7 },
-      )]);
+      const opts: Options = { stroke: 'rgba(240,170,0,0.9)', strokeWidth: 1.5, fill: 'rgba(255,215,0,0.35)', fillStyle: 'hachure', hachureGap: 7, roughness: 1.2, seed: 7 };
+      const b = r.base;
+      const dr = this.memo(`range:${r.center.x},${r.center.y},${r.steps}:${b ? b.x + ',' + b.y : ''}`, () => {
+        if (!b) return [gen.circle(r.center.x * P, r.center.y * P, r.steps * 2 * P, opts)];
+        // Aus der Kaserne: Bereich zählt ab der Mauer -> abgerundetes Rechteck um die Kaserne
+        const pts: [number, number][] = [];
+        const corners: [number, number, number][] = [[b.x + b.w, b.y + b.h, 0], [b.x, b.y + b.h, 90], [b.x, b.y, 180], [b.x + b.w, b.y, 270]];
+        for (const [cx, cy, a0] of corners) {
+          for (let a = a0; a <= a0 + 90; a += 15) {
+            const rad = (a * Math.PI) / 180;
+            pts.push([(cx + Math.cos(rad) * r.steps) * P, (cy + Math.sin(rad) * r.steps) * P]);
+          }
+        }
+        return [gen.polygon(pts, opts)];
+      });
       dr.forEach((x) => this.rc.draw(x));
     }
 

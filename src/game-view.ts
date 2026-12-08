@@ -2,7 +2,7 @@ import { h } from './dom';
 import { HostSession, type Session } from './net';
 import { PEN_COLORS, PEN_NAMES, Renderer, type Overlay } from './render';
 import type { Action, GameState, Vec, Vehicle } from './game/types';
-import { BRIDGE_STEPS, MAX_RANGE, TYPE_NAME, TYPE_THE, checkMove, isAlive, isCombat, moveBudget, playerOf, snapHalf } from './game/rules';
+import { BRIDGE_STEPS, MAX_RANGE, TYPE_NAME, TYPE_THE, checkMove, inOwnBase, isAlive, isCombat, moveBudget, playerOf, snapHalf } from './game/rules';
 
 type Phase = 'wait' | 'idle' | 'choose' | 'move' | 'bridge' | 'aim' | 'over';
 
@@ -214,12 +214,13 @@ export class GameView {
       case 'move': {
         const v = this.vehicle(t.vehicleId)!;
         const budget = moveBudget(st, v, t.mode!);
-        kids.push(msg(t.mode === 'attack'
+        if (inOwnBase(st, v)) kids.push(msg(`Raus aus der Kaserne! Gezählt wird ab der Mauer (bis ${fmt(budget)} Kästchen).`));
+        else kids.push(msg(t.mode === 'attack'
           ? `Tippe, wohin ${TYPE_THE[v.type]} fährt (bis ${fmt(budget)} Kästchen). Danach schießt du.`
           : `Tippe, wohin ${TYPE_THE[v.type]} fährt (bis ${fmt(budget)} Kästchen).`));
         const b = h('div', { class: 'btns' });
         if (confirm) b.append(confirm);
-        if (t.mode === 'attack') b.append(btn('Ohne Fahren schießen', () => this.act({ type: 'skipMove' })));
+        if (t.mode === 'attack' && !inOwnBase(st, v)) b.append(btn('Ohne Fahren schießen', () => this.act({ type: 'skipMove' })));
         b.append(btn('Zurück', () => { this.reselecting = true; this.pending = null; this.touchPreview = null; this.refresh(); }));
         kids.push(b);
         break;
@@ -545,7 +546,7 @@ export class GameView {
       ov.selected = t.vehicleId;
     }
     if (mover) {
-      ov.range = { center: mover, steps: budget };
+      ov.range = { center: mover, steps: budget, base: inOwnBase(st, mover) ? st.map.bases[mover.owner] : undefined };
       const target = this.touchPreview ?? this.hover;
       if (target) ov.preview = { from: mover, to: target, ok: checkMove(st, mover, target, budget) === null, shape: mover };
     }
