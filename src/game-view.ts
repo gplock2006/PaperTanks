@@ -268,9 +268,9 @@ export class GameView {
         break;
       }
       case 'aim': {
-        kids.push(msg('Zielen: Scrollen (oder auf dem Streifen ziehen) dreht den Zeiger. Dann schnell über das rote Feld wischen!'));
+        kids.push(msg('Zielen: Scrollen (oder auf dem Streifen ziehen) dreht den Zeiger. Dann auf FEUER drücken!'));
         kids.push(this.aimDial());
-        kids.push(this.swipePad());
+        kids.push(this.fireButton());
         break;
       }
     }
@@ -309,42 +309,11 @@ export class GameView {
   }
 
   // -------------------------------------------------------------------------
-  // Wischen zum Schießen
+  // Zielen und Schießen
   // -------------------------------------------------------------------------
-  private swipePad() {
-    const pad = h('div', { class: 'swipepad' }, 'Hier schnell wischen ➜');
-    let samples: { t: number; x: number; y: number }[] = [];
-    let active = false;
-    pad.addEventListener('pointerdown', (e) => {
-      active = true;
-      samples = [{ t: e.timeStamp, x: e.clientX, y: e.clientY }];
-      pad.setPointerCapture(e.pointerId);
-      e.preventDefault();
-    });
-    pad.addEventListener('pointermove', (e) => {
-      if (!active) return;
-      const evs = (e as any).getCoalescedEvents?.() as PointerEvent[] | undefined;
-      for (const ce of evs && evs.length ? evs : [e]) samples.push({ t: ce.timeStamp, x: ce.clientX, y: ce.clientY });
-    });
-    const finish = (e: PointerEvent) => {
-      if (!active) return;
-      active = false;
-      samples.push({ t: e.timeStamp, x: e.clientX, y: e.clientY });
-      const first = samples[0], last = samples[samples.length - 1];
-      const total = Math.hypot(last.x - first.x, last.y - first.y);
-      if (total < 25) { this.toast('Schneller und weiter wischen!'); return; }
-      // Geschwindigkeit der letzten ~80 ms vor dem Loslassen
-      const recent = samples.filter((p) => last.t - p.t <= 80);
-      const a = recent[0];
-      let dist = 0;
-      for (let i = 1; i < recent.length; i++) dist += Math.hypot(recent[i].x - recent[i - 1].x, recent[i].y - recent[i - 1].y);
-      const dt = Math.max(8, last.t - a.t);
-      const speed = dist / dt;
-      this.fire(speed);
-    };
-    pad.addEventListener('pointerup', finish);
-    pad.addEventListener('pointercancel', () => { active = false; });
-    return pad;
+  /** Feuerknopf: erst zielen, dann bewusst drücken */
+  private fireButton() {
+    return h('button', { class: 'firebtn', onClick: () => this.fire() }, h('span', { class: 'boom' }, '💥'), ' FEUER!');
   }
 
   /** Drehstreifen: mit dem Finger (oder der Maus) nach links/rechts ziehen dreht den Zeiger. */
@@ -370,12 +339,11 @@ export class GameView {
     this.draw();
   }
 
-  private fire(speed: number) {
+  private fire() {
     if (this.aim === null) return;
     const v = this.vehicle(this.state.turn.vehicleId);
     if (!v) return;
-    // Der Schuss fliegt immer bis zum Rand des Reichweitenkreises, das Wischen löst ihn aus
-    void speed;
+    // Der Schuss fliegt immer bis zum Rand des Reichweitenkreises
     const range = shotRange(v.type, this.state.map.width);
     // Wie mit dem Stift: ein kleines bisschen Zittern
     const angle = this.aim + (Math.random() - 0.5) * 0.03;

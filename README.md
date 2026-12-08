@@ -26,7 +26,7 @@ mit Panzern ▲, Autos ▬ und einer Brücke ■. Wer zuletzt noch Fahrzeuge hat
 - In der Kaserne wird nicht gefahren: der erste Zug eines Fahrzeugs zählt ab der Kasernenmauer.
 - Fahrzeuge in der Kaserne können nicht getroffen werden und auch nicht schießen.
 - Berge halten Schüsse auf. Eigene Fahrzeuge (und die des Teampartners) kann man nicht treffen.
-- Schießen: Zeiger per Scrollen (oder Drehstreifen am Handy) ausrichten, dann über das rote Feld wischen, um abzufeuern.
+- Schießen: Zeiger per Scrollen (oder Drehstreifen am Handy) ausrichten, dann auf den Knopf „FEUER!“ drücken.
   Der Schuss fliegt immer bis zum Rand der festen Reichweite (blasser Kreis), außer er trifft vorher etwas.
 
 ## Wie das Online-Spiel funktioniert
@@ -55,5 +55,5 @@ GitHub baut automatisch:
 - `src/game/bot.ts` – Computergegner
 - `src/net.ts` – Lobby und Online-Verbindung
 - `src/render.ts` – Zeichnung im Buntstift-/Kuli-Stil (rough.js)
-- `src/game-view.ts` – Steuerung im Spiel (Tippen, Zoomen, Zielen, Wischen)
+- `src/game-view.ts` – Steuerung im Spiel (Tippen, Zoomen, Zielen, Feuerknopf)
 - `src/main.ts` – Menüs und Lobby
