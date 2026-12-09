@@ -50,8 +50,8 @@ const PEER_OPTS: any = import.meta.env.VITE_PEER_HOST
 
 // Weiterleitungs-Server (TURN) von Cloudflare, damit Online-Spiele auch in strengen Netzen
 // (Schul-WLAN, Mobilfunk) klappen. Die Zugangsdaten holt ein kleiner Cloudflare-Worker,
-// damit der geheime Schlüssel nicht im Spiel steht. Leer = nur die PeerJS-Standardserver.
-const ICE_URL: string = import.meta.env.VITE_ICE_URL || '';
+// damit der geheime Schlüssel nicht im Spiel steht. Klappt der Abruf nicht, gelten die PeerJS-Standardserver.
+const ICE_URL: string = import.meta.env.VITE_ICE_URL ?? 'https://papertanks-turn.g-plock2006.workers.dev/';
 let iceServers: RTCIceServer[] | null = null;
 let iceTime = 0;
 let icePromise: Promise<void> | null = null;
