@@ -66,13 +66,23 @@ export function prepareNetwork(): Promise<void> {
         const t = setTimeout(() => ctl.abort(), 5000);
         const res = await fetch(ICE_URL, { signal: ctl.signal });
         clearTimeout(t);
-        const data = await res.json();
-        if (Array.isArray(data?.iceServers)) { iceServers = data.iceServers; iceTime = Date.now(); }
-      } catch { /* dann eben ohne Weiterleitung */ }
+        if (!res.ok) { iceError = 'HTTP ' + res.status; }
+        else {
+          const data = await res.json();
+          if (Array.isArray(data?.iceServers) && data.iceServers.length) { iceServers = data.iceServers; iceTime = Date.now(); iceError = ''; }
+          else iceError = 'leer';
+        }
+      } catch (e: any) { iceError = e?.name === 'AbortError' ? 'Zeitüberschreitung' : 'nicht erreichbar'; /* dann eben ohne Weiterleitung */ }
       icePromise = null;
     })();
   }
   return icePromise;
+}
+
+let iceError = '';
+/** Kurzinfo für Fehlermeldungen: ist der Weiterleitungs-Server aktiv? */
+export function relayInfo() {
+  return iceServers ? `Weiterleitung aktiv (${iceServers.length})` : `Weiterleitung aus${iceError ? ': ' + iceError : ''}`;
 }
 
 function peerOpts() {
@@ -322,7 +332,14 @@ export class ClientSession implements Session {
     const peer = new Peer({ ...peerOpts(), debug: 0 });
     this.peer = peer;
     let ready = false;
-    const timeout = window.setTimeout(() => { if (!ready) { ready = true; onReady('Keine Antwort von der Lobby. Stimmt der Code? Manche Netze (z. B. Schul-WLAN) blockieren Online-Spiele.'); this.close(); } }, 15000);
+    const timeout = window.setTimeout(() => {
+      if (ready) return;
+      ready = true;
+      const pc: RTCPeerConnection | undefined = (this.conn as any)?.peerConnection;
+      const tech = `Technik: Lobby-Dienst ${peer.open ? 'ok' : 'nicht erreicht'}, ${relayInfo()}, Verbindung ${pc ? pc.iceConnectionState : 'nicht gestartet'}`;
+      onReady('Keine Antwort von der Lobby. Stimmt der Code? Manche Netze (z. B. Schul-WLAN) blockieren Online-Spiele. (' + tech + ')');
+      this.close();
+    }, 15000);
     peer.on('open', (id) => {
       this.myId = id;
       const conn = peer.connect(PREFIX + code, { reliable: true });

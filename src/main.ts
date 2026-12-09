@@ -1,6 +1,6 @@
 import '@fontsource/patrick-hand';
 import './style.css';
-import { ClientSession, HostSession, normalizeCode, prepareNetwork, type Session } from './net';
+import { ClientSession, HostSession, normalizeCode, prepareNetwork, relayInfo, type Session } from './net';
 import { GameView } from './game-view';
 import { h } from './dom';
 import { PEN_COLORS } from './render';
@@ -194,7 +194,8 @@ function lobbyScreen() {
       h('div', { class: 'row' },
         link ? h('button', { onClick: async () => { await navigator.clipboard?.writeText(link); err.textContent = 'Link kopiert!'; } }, 'Link kopieren') : null,
         h('button', { onClick: share }, 'Teilen'),
-      )) : null,
+      ),
+      h('div', { class: 'hint', style: 'font-size:14px;opacity:.5;text-align:center' }, relayInfo())) : null,
     h('label', {}, `Spieler (${n}/4)`),
     members,
     isHost && n < 4 ? h('button', { class: 'wide', onClick: () => (s as HostSession).addBot() }, '+ Bot hinzufügen') : null,
