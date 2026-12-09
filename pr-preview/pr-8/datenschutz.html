@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#fbf9f1" />
+  <title>Datenschutz – PaperTanks</title>
+  <link rel="icon" href="./favicon.svg" />
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+      color: #1f2a44;
+      background-color: #fbf9f1;
+      background-image:
+        linear-gradient(rgba(120, 160, 215, 0.25) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(120, 160, 215, 0.25) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+    main {
+      max-width: 720px;
+      margin: 24px auto;
+      padding: 24px 28px 32px;
+      background: rgba(255, 253, 245, 0.95);
+      border: 2px solid #1f2a44;
+      border-radius: 6px;
+      box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.1);
+    }
+    h1 { font-size: 28px; margin: 0 0 4px; color: #1d4ed8; }
+    h2 { font-size: 19px; margin: 26px 0 6px; }
+    a { color: #1d4ed8; }
+    .back { display: inline-block; margin-bottom: 16px; }
+    .small { font-size: 14px; opacity: 0.75; }
+    @media (max-width: 760px) { main { margin: 0; border: none; border-radius: 0; box-shadow: none; } }
+  </style>
+</head>
+<body>
+<main>
+  <a class="back" href="./">← Zurück zum Spiel</a>
+  <h1>Datenschutzerklärung</h1>
+  <p class="small">Stand: 9. Dezember 2026</p>
+
+  <h2>1. Wer ist verantwortlich?</h2>
+  <p>
+    Gustav Plock<br />
+    E-Mail: <a href="mailto:g.plock2006@gmail.com">g.plock2006@gmail.com</a>
+  </p>
+  <p>PaperTanks ist ein privates, kostenloses Hobbyprojekt ohne Werbung und ohne Gewinnabsicht.</p>
+
+  <h2>2. Das Wichtigste in Kürze</h2>
+  <ul>
+    <li>Es gibt kein Benutzerkonto und keine Anmeldung.</li>
+    <li>Es werden keine Cookies gesetzt, es gibt keine Werbung, kein Tracking und keine Analyse-Werkzeuge.</li>
+    <li>Schriften und alle anderen Dateien werden direkt von dieser Seite geladen, nicht von fremden Diensten.</li>
+    <li>Das Spiel gegen Bots läuft komplett in deinem Browser. Dabei werden keine Spieldaten übertragen.</li>
+    <li>Nur wenn du online spielst, wird eine Verbindung zu den anderen Spielern aufgebaut (siehe Punkt 5).</li>
+    <li>Ich selbst speichere keine Daten über dich. Es gibt keinen eigenen Server.</li>
+  </ul>
+
+  <h2>3. Hosting bei GitHub Pages</h2>
+  <p>
+    Diese Seite wird über GitHub Pages bereitgestellt, einen Dienst der GitHub, Inc., 88 Colin P. Kelly Jr. St.,
+    San Francisco, CA 94107, USA. Wenn du die Seite aufrufst, verarbeitet GitHub technisch notwendige Daten,
+    insbesondere deine IP-Adresse, Datum und Uhrzeit des Abrufs, die aufgerufene Adresse sowie Angaben zu Browser
+    und Betriebssystem. GitHub nutzt diese Daten, um die Seite auszuliefern und die Sicherheit des Dienstes zu
+    gewährleisten. Ich habe auf diese Daten keinen Zugriff.
+  </p>
+  <p>
+    Dabei können Daten in die USA übertragen werden. GitHub ist nach dem EU-US Data Privacy Framework zertifiziert.
+    Mehr dazu in der
+    <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">Datenschutzerklärung von GitHub</a>.
+  </p>
+  <p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Mein berechtigtes Interesse ist es, die Seite sicher und zuverlässig anzubieten.</p>
+
+  <h2>4. Speicherung in deinem Browser</h2>
+  <p>
+    Damit du deinen Namen nicht jedes Mal neu eingeben musst, speichert das Spiel den eingegebenen Spielernamen im
+    lokalen Speicher deines Browsers (localStorage). Dieser Eintrag bleibt auf deinem Gerät und wird nicht an mich
+    übertragen. Du kannst ihn jederzeit löschen, indem du die Websitedaten dieser Seite in deinem Browser löschst.
+  </p>
+  <p>Rechtsgrundlage ist § 25 Abs. 2 Nr. 2 TDDDG, da die Speicherung für die von dir gewünschte Funktion nötig ist.</p>
+
+  <h2>5. Online spielen</h2>
+  <p>
+    Wenn du eine Online-Lobby erstellst oder einer beitrittst, verbinden sich die Browser der Mitspieler direkt
+    miteinander (Peer-to-Peer über WebRTC). Dafür werden folgende Dienste genutzt:
+  </p>
+  <ul>
+    <li>
+      <strong>Vermittlungsserver von PeerJS</strong> (0.peerjs.com): Er bringt die Browser der Mitspieler zusammen.
+      Dabei werden deine IP-Adresse, der Lobby-Code und technische Verbindungsdaten verarbeitet. Der Server wird vom
+      Open-Source-Projekt PeerJS betrieben.
+    </li>
+    <li>
+      <strong>Cloudflare</strong> (Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA): Wenn du eine Lobby
+      erstellst oder beitrittst, holt dein Browser über einen kleinen Dienst bei Cloudflare kurzlebige Zugangsdaten.
+      Damit helfen Cloudflares STUN- und TURN-Server, die Verbindung aufzubauen. Klappt keine direkte Verbindung,
+      etwa in Schul- oder Firmennetzen, leitet Cloudflare die Spieldaten weiter. Dabei verarbeitet Cloudflare deine
+      IP-Adresse und technische Verbindungsdaten. Cloudflare ist nach dem EU-US Data Privacy Framework zertifiziert.
+    </li>
+    <li>
+      Falls Cloudflare nicht erreichbar ist, nutzt das Spiel ersatzweise den <strong>STUN-Server von Google</strong> (stun.l.google.com, Google LLC, USA): Er hilft deinem Browser, seine
+      öffentliche Adresse herauszufinden, damit eine direkte Verbindung möglich ist. Dabei wird deine IP-Adresse an
+      Google übermittelt.
+    </li>
+    <li>
+      Ebenfalls nur ersatzweise: <strong>TURN-Server von PeerJS</strong> (eu-0.turn.peerjs.com bzw. us-0.turn.peerjs.com).
+      Nur wenn keine direkte Verbindung zustande kommt, werden die Spieldaten über diesen Server weitergeleitet.
+    </li>
+  </ul>
+  <p>
+    Über die direkte Verbindung sehen die anderen Spieler technisch deine IP-Adresse. Außerdem werden an sie dein
+    Spielername und die Spielzüge übertragen. Der Spielername ist für alle Mitspieler in der Lobby sichtbar. Wähle
+    deshalb am besten keinen vollständigen echten Namen.
+  </p>
+  <p>
+    Nach Spielende oder wenn du die Seite schließt, wird die Verbindung beendet. Ich speichere keine Spielstände,
+    Namen oder Lobbys.
+  </p>
+  <p>
+    Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, da die Verarbeitung nötig ist, um das von dir gewünschte
+    Online-Spiel bereitzustellen. Bei der Nutzung der Server von Cloudflare und Google können Daten in die USA übertragen werden;
+    beide Unternehmen sind nach dem EU-US Data Privacy Framework zertifiziert.
+  </p>
+
+  <h2>6. Kontakt per E-Mail</h2>
+  <p>
+    Wenn du mir eine E-Mail schreibst, verwende ich deine Adresse und deine Nachricht nur, um dir zu antworten, und
+    lösche sie, wenn sie nicht mehr gebraucht werden.
+  </p>
+
+  <h2>7. Deine Rechte</h2>
+  <p>
+    Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der
+    Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch (Art. 21). Wende dich dafür einfach per
+    E-Mail an mich. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren.
+  </p>
+
+  <p style="margin-top: 28px"><a href="./">← Zurück zum Spiel</a></p>
+</main>
+</body>
+</html>
