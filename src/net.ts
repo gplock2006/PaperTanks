@@ -48,6 +48,47 @@ const PEER_OPTS: any = import.meta.env.VITE_PEER_HOST
   ? { host: import.meta.env.VITE_PEER_HOST, port: Number(import.meta.env.VITE_PEER_PORT || 9000), path: import.meta.env.VITE_PEER_PATH || '/', secure: false }
   : {};
 
+// Weiterleitungs-Server (TURN) von Cloudflare, damit Online-Spiele auch in strengen Netzen
+// (Schul-WLAN, Mobilfunk) klappen. Die Zugangsdaten holt ein kleiner Cloudflare-Worker,
+// damit der geheime Schlüssel nicht im Spiel steht. Klappt der Abruf nicht, gelten die PeerJS-Standardserver.
+const ICE_URL: string = import.meta.env.VITE_ICE_URL ?? 'https://papertanks-turn.g-plock2006.workers.dev/';
+let iceServers: RTCIceServer[] | null = null;
+let iceTime = 0;
+let icePromise: Promise<void> | null = null;
+
+/** Zugangsdaten für den Weiterleitungs-Server laden (höchstens 5 Sekunden warten). */
+export function prepareNetwork(): Promise<void> {
+  if (!ICE_URL || (iceServers && Date.now() - iceTime < 3600_000)) return Promise.resolve();
+  if (!icePromise) {
+    icePromise = (async () => {
+      try {
+        const ctl = new AbortController();
+        const t = setTimeout(() => ctl.abort(), 5000);
+        const res = await fetch(ICE_URL, { signal: ctl.signal });
+        clearTimeout(t);
+        if (!res.ok) { iceError = 'HTTP ' + res.status; }
+        else {
+          const data = await res.json();
+          if (Array.isArray(data?.iceServers) && data.iceServers.length) { iceServers = data.iceServers; iceTime = Date.now(); iceError = ''; }
+          else iceError = 'leer';
+        }
+      } catch (e: any) { iceError = e?.name === 'AbortError' ? 'Zeitüberschreitung' : 'nicht erreichbar'; /* dann eben ohne Weiterleitung */ }
+      icePromise = null;
+    })();
+  }
+  return icePromise;
+}
+
+let iceError = '';
+/** Kurzinfo für Fehlermeldungen: ist der Weiterleitungs-Server aktiv? */
+export function relayInfo() {
+  return iceServers ? `Weiterleitung aktiv (${iceServers.length})` : `Weiterleitung aus${iceError ? ': ' + iceError : ''}`;
+}
+
+function peerOpts() {
+  return iceServers ? { ...PEER_OPTS, config: { iceServers } } : PEER_OPTS;
+}
+
 const BOT_NAMES = ['Bot Alpha', 'Bot Bravo', 'Bot Charlie'];
 
 // ---------------------------------------------------------------------------
@@ -75,7 +116,7 @@ export class HostSession implements Session {
   }
 
   private openPeer(onReady: (err?: string) => void, attempt: number) {
-    const peer = new Peer(PREFIX + this.lobby.code, { ...PEER_OPTS, debug: 0 });
+    const peer = new Peer(PREFIX + this.lobby.code, { ...peerOpts(), debug: 0 });
     this.peer = peer;
     peer.on('open', () => onReady());
     peer.on('error', (err: any) => {
@@ -288,10 +329,17 @@ export class ClientSession implements Session {
   private closed = false;
 
   constructor(code: string, name: string, onReady: (err?: string) => void) {
-    const peer = new Peer({ ...PEER_OPTS, debug: 0 });
+    const peer = new Peer({ ...peerOpts(), debug: 0 });
     this.peer = peer;
     let ready = false;
-    const timeout = window.setTimeout(() => { if (!ready) { ready = true; onReady('Keine Antwort von der Lobby. Stimmt der Code?'); this.close(); } }, 15000);
+    const timeout = window.setTimeout(() => {
+      if (ready) return;
+      ready = true;
+      const pc: RTCPeerConnection | undefined = (this.conn as any)?.peerConnection;
+      const tech = `Technik: Lobby-Dienst ${peer.open ? 'ok' : 'nicht erreicht'}, ${relayInfo()}, Verbindung ${pc ? pc.iceConnectionState : 'nicht gestartet'}`;
+      onReady('Keine Antwort von der Lobby. Stimmt der Code? Manche Netze (z. B. Schul-WLAN) blockieren Online-Spiele. (' + tech + ')');
+      this.close();
+    }, 15000);
     peer.on('open', (id) => {
       this.myId = id;
       const conn = peer.connect(PREFIX + code, { reliable: true });
