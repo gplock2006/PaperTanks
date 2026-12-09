@@ -1,6 +1,6 @@
 import '@fontsource/patrick-hand';
 import './style.css';
-import { ClientSession, HostSession, normalizeCode, type Session } from './net';
+import { ClientSession, HostSession, normalizeCode, prepareNetwork, type Session } from './net';
 import { GameView } from './game-view';
 import { h } from './dom';
 import { PEN_COLORS } from './render';
@@ -107,6 +107,10 @@ function single(name: string) {
 
 function host(name: string, err: HTMLElement) {
   err.textContent = 'Lobby wird erstellt …';
+  void prepareNetwork().then(() => hostNow(name, err));
+}
+
+function hostNow(name: string, err: HTMLElement) {
   const s = new HostSession(name, true, (e) => {
     if (e) { err.textContent = e; s.close(); session = null; return; }
     lobbyScreen();
@@ -119,6 +123,10 @@ function join(name: string, rawCode: string, err: HTMLElement) {
   const code = normalizeCode(rawCode);
   if (code.length < 4) { err.textContent = 'Bitte gib den Lobby-Code ein.'; return; }
   err.textContent = 'Verbinde …';
+  void prepareNetwork().then(() => joinNow(name, code, err));
+}
+
+function joinNow(name: string, code: string, err: HTMLElement) {
   const s = new ClientSession(code, name, (e) => {
     if (e) { err.textContent = e; session = null; return; }
     lobbyScreen();

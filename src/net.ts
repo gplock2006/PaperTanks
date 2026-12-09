@@ -48,6 +48,37 @@ const PEER_OPTS: any = import.meta.env.VITE_PEER_HOST
   ? { host: import.meta.env.VITE_PEER_HOST, port: Number(import.meta.env.VITE_PEER_PORT || 9000), path: import.meta.env.VITE_PEER_PATH || '/', secure: false }
   : {};
 
+// Weiterleitungs-Server (TURN) von Cloudflare, damit Online-Spiele auch in strengen Netzen
+// (Schul-WLAN, Mobilfunk) klappen. Die Zugangsdaten holt ein kleiner Cloudflare-Worker,
+// damit der geheime Schlüssel nicht im Spiel steht. Leer = nur die PeerJS-Standardserver.
+const ICE_URL: string = import.meta.env.VITE_ICE_URL || '';
+let iceServers: RTCIceServer[] | null = null;
+let iceTime = 0;
+let icePromise: Promise<void> | null = null;
+
+/** Zugangsdaten für den Weiterleitungs-Server laden (höchstens 5 Sekunden warten). */
+export function prepareNetwork(): Promise<void> {
+  if (!ICE_URL || (iceServers && Date.now() - iceTime < 3600_000)) return Promise.resolve();
+  if (!icePromise) {
+    icePromise = (async () => {
+      try {
+        const ctl = new AbortController();
+        const t = setTimeout(() => ctl.abort(), 5000);
+        const res = await fetch(ICE_URL, { signal: ctl.signal });
+        clearTimeout(t);
+        const data = await res.json();
+        if (Array.isArray(data?.iceServers)) { iceServers = data.iceServers; iceTime = Date.now(); }
+      } catch { /* dann eben ohne Weiterleitung */ }
+      icePromise = null;
+    })();
+  }
+  return icePromise;
+}
+
+function peerOpts() {
+  return iceServers ? { ...PEER_OPTS, config: { iceServers } } : PEER_OPTS;
+}
+
 const BOT_NAMES = ['Bot Alpha', 'Bot Bravo', 'Bot Charlie'];
 
 // ---------------------------------------------------------------------------
@@ -75,7 +106,7 @@ export class HostSession implements Session {
   }
 
   private openPeer(onReady: (err?: string) => void, attempt: number) {
-    const peer = new Peer(PREFIX + this.lobby.code, { ...PEER_OPTS, debug: 0 });
+    const peer = new Peer(PREFIX + this.lobby.code, { ...peerOpts(), debug: 0 });
     this.peer = peer;
     peer.on('open', () => onReady());
     peer.on('error', (err: any) => {
@@ -288,10 +319,10 @@ export class ClientSession implements Session {
   private closed = false;
 
   constructor(code: string, name: string, onReady: (err?: string) => void) {
-    const peer = new Peer({ ...PEER_OPTS, debug: 0 });
+    const peer = new Peer({ ...peerOpts(), debug: 0 });
     this.peer = peer;
     let ready = false;
-    const timeout = window.setTimeout(() => { if (!ready) { ready = true; onReady('Keine Antwort von der Lobby. Stimmt der Code?'); this.close(); } }, 15000);
+    const timeout = window.setTimeout(() => { if (!ready) { ready = true; onReady('Keine Antwort von der Lobby. Stimmt der Code? Manche Netze (z. B. Schul-WLAN) blockieren Online-Spiele.'); this.close(); } }, 15000);
     peer.on('open', (id) => {
       this.myId = id;
       const conn = peer.connect(PREFIX + code, { reliable: true });
