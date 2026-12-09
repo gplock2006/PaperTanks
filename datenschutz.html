@@ -40,7 +40,7 @@
 <main>
   <a class="back" href="./">← Zurück zum Spiel</a>
   <h1>Datenschutzerklärung</h1>
-  <p class="small">Stand: 8. Dezember 2026</p>
+  <p class="small">Stand: 9. Dezember 2026</p>
 
   <h2>1. Wer ist verantwortlich?</h2>
   <p>
@@ -94,13 +94,20 @@
       Open-Source-Projekt PeerJS betrieben.
     </li>
     <li>
-      <strong>STUN-Server von Google</strong> (stun.l.google.com, Google LLC, USA): Er hilft deinem Browser, seine
+      <strong>Cloudflare</strong> (Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA): Wenn du eine Lobby
+      erstellst oder beitrittst, holt dein Browser über einen kleinen Dienst bei Cloudflare kurzlebige Zugangsdaten.
+      Damit helfen Cloudflares STUN- und TURN-Server, die Verbindung aufzubauen. Klappt keine direkte Verbindung,
+      etwa in Schul- oder Firmennetzen, leitet Cloudflare die Spieldaten weiter. Dabei verarbeitet Cloudflare deine
+      IP-Adresse und technische Verbindungsdaten. Cloudflare ist nach dem EU-US Data Privacy Framework zertifiziert.
+    </li>
+    <li>
+      Falls Cloudflare nicht erreichbar ist, nutzt das Spiel ersatzweise den <strong>STUN-Server von Google</strong> (stun.l.google.com, Google LLC, USA): Er hilft deinem Browser, seine
       öffentliche Adresse herauszufinden, damit eine direkte Verbindung möglich ist. Dabei wird deine IP-Adresse an
       Google übermittelt.
     </li>
     <li>
-      <strong>TURN-Server von PeerJS</strong> (eu-0.turn.peerjs.com bzw. us-0.turn.peerjs.com): Nur wenn keine direkte
-      Verbindung zustande kommt, werden die Spieldaten über diesen Server weitergeleitet.
+      Ebenfalls nur ersatzweise: <strong>TURN-Server von PeerJS</strong> (eu-0.turn.peerjs.com bzw. us-0.turn.peerjs.com).
+      Nur wenn keine direkte Verbindung zustande kommt, werden die Spieldaten über diesen Server weitergeleitet.
     </li>
   </ul>
   <p>
@@ -114,8 +121,8 @@
   </p>
   <p>
     Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, da die Verarbeitung nötig ist, um das von dir gewünschte
-    Online-Spiel bereitzustellen. Bei der Nutzung des Google-Servers können Daten in die USA übertragen werden;
-    Google ist nach dem EU-US Data Privacy Framework zertifiziert.
+    Online-Spiel bereitzustellen. Bei der Nutzung der Server von Cloudflare und Google können Daten in die USA übertragen werden;
+    beide Unternehmen sind nach dem EU-US Data Privacy Framework zertifiziert.
   </p>
 
   <h2>6. Kontakt per E-Mail</h2>
